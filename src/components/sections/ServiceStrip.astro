@@ -1,0 +1,85 @@
+---
+// ServiceStrip: cream card at the bottom of the hero.
+// Desktop (>=1200px, Figma 21:400): one row of four numbered items with dividers, long names.
+// Phone and tablet (Figma 36:66): the same card as a 2x2 grid with a cross of thin dividers, short names.
+// Every item links to the quote section; data-quote-service pre-selects that service chip (quote script).
+import { site } from "../../data/site.js";
+const href = site.hero.stripHref;
+---
+<nav class="strip" aria-label="Our services">
+  <ul class="strip__list" role="list">
+    {site.services.map((s) => (
+      <li class="strip__item">
+        <a class="strip__link" href={href} data-quote-service={s.key}>
+          <span class="strip__num" aria-hidden="true">{s.number}</span>
+          <span class="strip__name strip__name--long">{s.name}</span>
+          <span class="strip__name strip__name--short">{s.short}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .strip {
+    background: var(--color-bg-page);
+    border-radius: var(--radius-card);
+    padding: 4px 8px;                                 /* 36:66 */
+  }
+  .strip__list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+  }
+  .strip__item { position: relative; min-width: 0; }
+  /* Cross of thin dividers: vertical between columns (28px tall), horizontal between rows (full width). */
+  .strip__item:nth-child(odd)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 12px;
+    width: 1px;
+    height: 28px;
+    background: var(--color-border-default);
+  }
+  .strip__item:nth-child(-n + 2) { border-bottom: 1px solid var(--color-border-default); }
+
+  .strip__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 52px;
+    padding: 0 12px;
+    color: var(--color-text-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--radius-button);
+  }
+  .strip__num { font: 600 16px/28px var(--font-display); color: var(--color-text-brass-small); }
+  .strip__name { font: 600 var(--text-heading-xs) var(--font-display); }
+  .strip__name--long { display: none; }
+  .strip__link:hover .strip__name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+  /* Ring inside the card in walnut: the strip is a cream card even though the hero around it is on-dark. */
+  .strip__link:focus-visible { outline-color: var(--focus-ring-color); outline-offset: -2px; }
+
+  @media (min-width: 1200px) {
+    .strip { padding: 22px 16px; }                    /* 21:400 */
+    .strip__list { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .strip__item { flex: 0 0 auto; }
+    .strip__item:nth-child(-n + 2) { border-bottom: 0; }
+    .strip__item::after { display: none; }
+    .strip__item + .strip__item::before {            /* 1x44 dividers between items */
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 0;
+      width: 1px;
+      height: 44px;
+      background: var(--color-border-default);
+    }
+    .strip__link { gap: 12px; min-height: 44px; padding: 0 20px; }
+    .strip__num { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); }
+    .strip__name--long { display: inline; }
+    .strip__name--short { display: none; }
+  }
+</style>

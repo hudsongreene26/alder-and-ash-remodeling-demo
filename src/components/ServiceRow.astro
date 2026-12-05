@@ -1,0 +1,91 @@
+---
+// ServiceRow: numbered service row (desktop 21:127, phone 29:101).
+// Desktop (>=1200px): number | title | long description | arrow, on fixed columns (36 / 240 / 1fr / 22,
+//   24px gaps) so titles and descriptions line up row to row (the Figma frame drifts 1-4px; not copied).
+// Phone and tablet: number (fixed 29px) | title over short description.
+// Only the title is a link, so its accessible name is the service title; a stretched ::after makes the
+// whole row the click target. The number and arrow are decorative (aria-hidden). Exactly one description
+// is displayed per breakpoint; the other is display:none so screen readers do not read both.
+// Dividers belong to the list that holds the rows (desktop: after every row; phone: above each row).
+interface Props {
+  number: string;
+  name: string;
+  descriptionLong: string;
+  descriptionShort?: string;
+  href?: string;
+  /** Quote service key: the link pre-selects that chip in quote step 1 (data-quote-service). */
+  quoteService?: string;
+  forceState?: "hover" | "focus";
+  class?: string;
+}
+const {
+  number, name, descriptionLong, descriptionShort = descriptionLong, href, quoteService, forceState, class: className,
+} = Astro.props;
+---
+<div class:list={["srow", href && "srow--link", forceState && `is-${forceState}`, className]}>
+  <span class="srow__num" aria-hidden="true">{number}</span>
+  <span class="srow__text">
+    {href
+      ? <a class="srow__name srow__link" href={href} data-quote-service={quoteService}>{name}</a>
+      : <span class="srow__name">{name}</span>}
+    <span class="srow__desc srow__desc--long">{descriptionLong}</span>
+    <span class="srow__desc srow__desc--short">{descriptionShort}</span>
+  </span>
+  {href && <span class="srow__arrow" aria-hidden="true">→</span>}
+</div>
+
+<style>
+  .srow {
+    position: relative;
+    display: grid;
+    grid-template-columns: 29px 1fr;            /* phone 29:101: number column fixed at the widest numeral */
+    column-gap: var(--space-4);
+    align-items: start;
+    padding-block: 20px;                        /* 20px between divider and row (29:97) */
+    color: var(--color-text-ink);
+    border-radius: var(--radius-button);
+  }
+  .srow__num { font: 600 var(--text-heading-xs) var(--font-display); color: var(--color-text-brass-small); }
+  .srow__text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .srow__name { font: 600 var(--text-heading-xs) var(--font-display); color: var(--color-text-ink); text-decoration: none; }
+  .srow__desc { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); }
+  .srow__desc--long { display: none; }
+  .srow__arrow { display: none; }
+
+  /* The whole row is the link's hit area. */
+  .srow__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .srow__link:focus-visible { outline: none; }
+  .srow:has(.srow__link:focus-visible), .srow.is-focus {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);   /* walnut on the cream page (9.0:1) */
+    outline-offset: 8px;      /* ring clears the number and arrow by 8px; outline does not affect layout */
+  }
+  .srow--link:hover .srow__name, .srow.is-hover .srow__name {
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px;
+  }
+
+  @media (min-width: 1200px) {
+    .srow {
+      grid-template-columns: 36px 240px minmax(0, 1fr) 22px;   /* 21:127 */
+      column-gap: var(--space-5);
+      align-items: center;
+      min-height: 106px;
+      padding-block: 28px;
+    }
+    .srow__num { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); }
+    .srow__text { display: contents; }
+    .srow__desc { font: 400 var(--text-body-md) var(--font-body); }
+    .srow__desc--long { display: block; }
+    .srow__desc--short { display: none; }
+    .srow__arrow {
+      display: block;
+      font: 600 var(--text-heading-xs) var(--font-display);
+      color: var(--color-text-ink);
+      transition: transform 150ms ease;
+    }
+    /* Hover only: on keyboard focus a 4px nudge would push the arrow into the focus ring at the row edge. */
+    .srow--link:hover .srow__arrow, .srow.is-hover .srow__arrow { transform: translateX(4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .srow--link:hover .srow__arrow, .srow.is-hover .srow__arrow { transform: none; }
+  }
+</style>

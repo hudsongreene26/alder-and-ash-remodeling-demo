@@ -1,0 +1,270 @@
+---
+// Hero with the scroll-driven before/after reveal.
+// Figma: desktop 21:307, phone 29:229 (resting frames = the static fallback), storyboards 25:52 / 29:290
+// (0/33/66/100 percent of the animated reveal), motion notes 3:383. Spec: CLAUDE.md "Hero scroll reveal".
+//
+// Animated (JS on + animation-timeline support + no reduced-motion + a viewport tall enough for the content):
+//   a 220svh track (180svh on phones) with a sticky 100svh hero. A named view timeline on the track drives,
+//   over "contain 0%..100%" (exactly the pinned phase): the after photo's clip-path (rises from the bottom),
+//   the brass tape (translateY, follows the clip edge), the BEFORE/AFTER label (swap at 50%) and the scroll cue
+//   (fades out by 10%). Only clip-path, transform and opacity animate. No script.
+// Fallback (anything else): a normal 100svh block, finished photo only, tape static at the bottom edge,
+//   label and cue hidden. The before photo is not downloaded under prefers-reduced-motion (picture source);
+//   with JS off or no animation-timeline support it is downloaded but never shown (no script is allowed to
+//   prevent that).
+import Photo from "../Photo.astro";
+import Button from "../Button.astro";
+import BrassLine from "../BrassLine.astro";
+import ServiceStrip from "./ServiceStrip.astro";
+import { site } from "../../data/site.js";
+
+const h = site.hero;
+// Photos are 1376x768 (16:9-ish). On tall screens object-fit: cover renders them at ~1.79 x the viewport
+// height, so ask for that width there; otherwise full width.
+const sizes = "(max-aspect-ratio: 43/24) 179vh, 100vw";
+---
+<section class="hero-track" id="top" aria-labelledby="hero-title">
+  <div class="hero on-dark"><!-- on-dark: cream focus rings over the photo -->
+    <div class="hero__media" aria-hidden="true">
+      <div class="hero__before">
+        <Photo name="heroBeforeKitchen" sizes={sizes} eager priority="auto" skipWhen="(prefers-reduced-motion: reduce)" />
+      </div>
+      <div class="hero__after">
+        <Photo name="heroAfterKitchen" sizes={sizes} eager priority="high" />
+      </div>
+      <div class="hero__overlay"></div>
+      <div class="hero__overlay-bottom"></div>
+      <div class="hero__tape-rail"><BrassLine class="hero__tape" /></div>
+    </div>
+
+    <p class="hero__cue hero__cue--phone" aria-hidden="true">
+      <span>{h.scrollCue.phone}</span><span class="hero__cue-arrow">↓</span>
+    </p>
+
+    <p class="hero__state" aria-hidden="true">
+      <span class="hero__state-pill hero__state-before">{h.stateLabels.before}</span>
+      <span class="hero__state-pill hero__state-after">{h.stateLabels.after}</span>
+    </p>
+
+    <div class="hero__body">
+      <div class="hero__content">
+        <p class="hero__eyebrow">{h.eyebrow}</p>
+        <h1 class="hero__title" id="hero-title">{h.headline}</h1>
+        <p class="hero__sub">{h.subcopy}<span class="hero__sub-more"> {h.subcopyMore}</span></p>
+        <div class="hero__ctas" data-callbar-sentinel>
+          <Button href={h.primaryCta.href} variant="brass" size="large" class="hero__cta">{h.primaryCta.label}</Button>
+          <Button href={h.callCta.href} variant="ghost-on-dark" size="large" class="hero__cta">{h.callCta.label}</Button>
+          <p class="hero__cue hero__cue--desktop" aria-hidden="true">
+            <span>{h.scrollCue.desktop}</span><span class="hero__cue-arrow">↓</span>
+          </p>
+        </div>
+      </div>
+      <div class="hero__bottom">
+        <ServiceStrip />
+        <p class="hero__disclosure">{site.imageDisclosure}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* ---------- Track height: one variable shared with the overlay header (Header.astro). ---------- */
+  :root { --hero-track: 100vh; --hero-track: 100svh; }
+
+  /* ---------- Static layout (also the complete fallback) ---------- */
+  .hero-track { position: relative; height: auto; }
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    background: var(--color-bg-ink);
+    color: var(--color-text-on-walnut);
+    /* phone 29:229: content starts below the 68px nav, bottom block ends 49px above the edge */
+    padding: 96px 20px 49px;
+  }
+  .hero__media { position: absolute; inset: 0; z-index: 0; }
+  .hero__before, .hero__after { position: absolute; inset: 0; }
+  .hero__before { display: none; }            /* fallback: finished photo only */
+  .hero__after { z-index: 1; }
+
+  /* Overlay for text contrast. Phone/tablet (shape of 29:233: top to bottom).
+     Figma 0.30 / 0.45 at 40% / 0.90 measured 2.67:1 (headline) and 3.12:1 (eyebrow) on the rendered photos,
+     so the middle is darker: 0.35 / 0.62 at 25% / 0.66 at 60% / 0.90 (all text >= 4.47:1 at every progress). */
+  .hero__overlay {
+    position: absolute; inset: 0; z-index: 2;
+    background: linear-gradient(to bottom,
+      rgb(var(--overlay-ink-rgb) / 0.35) 0%,
+      rgb(var(--overlay-ink-rgb) / 0.62) 25%,
+      rgb(var(--overlay-ink-rgb) / 0.66) 60%,
+      rgb(var(--overlay-ink-rgb) / 0.9) 100%);
+  }
+  .hero__overlay-bottom { display: none; position: absolute; inset: 0; z-index: 2; }
+
+  /* Brass tape: a full-height rail whose top edge carries the tape. Fallback: tape sits at the bottom edge. */
+  .hero__tape-rail {
+    position: absolute; inset: 0; z-index: 3;
+    transform: translateY(calc(100% - 14px));
+    pointer-events: none;
+  }
+
+  .hero__body { position: relative; z-index: 4; display: flex; flex-direction: column; gap: 20px; }
+  .hero__content { display: flex; flex-direction: column; }
+  .hero__eyebrow {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    white-space: pre;                          /* keep the two spaces around the dot */
+  }
+  .hero__title {
+    margin-top: 12px;
+    font: 600 var(--text-display-md) var(--font-display);
+    letter-spacing: var(--tracking-display-md);
+    max-width: 760px;
+  }
+  .hero__sub { margin-top: 14px; font: 400 var(--text-body-md) var(--font-body); max-width: 560px; }
+  .hero__sub-more { display: none; }         /* phone copy is the first sentence only */
+  .hero__ctas { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .hero__ctas .hero__cta { width: 100%; }
+  .hero__bottom { display: flex; flex-direction: column; gap: 12px; }
+  .hero__disclosure { font: 400 var(--text-body-sm) var(--font-body); }
+
+  /* State label and scroll cue: only in the animated state. */
+  .hero__state, .hero__cue { display: none; }
+  .hero__state {
+    position: absolute; z-index: 4;
+    top: 80px; right: 12px;                    /* phone 29:285 */
+    margin: 0;
+    grid-template-areas: "s";
+    justify-items: end;
+  }
+  .hero__state-pill, .hero__cue {
+    border: 1px solid var(--color-text-on-walnut);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-walnut);
+    color: var(--color-text-on-walnut);
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+  }
+  .hero__state-pill { grid-area: s; padding: 8px 16px; }
+  .hero__state-after { opacity: 0; }
+  .hero__cue {
+    margin: 0;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 15px;
+    white-space: nowrap;
+  }
+  .hero__cue--phone { position: absolute; z-index: 4; top: 80px; left: 12px; }  /* phone 29:287 */
+  /* Bold face (already preloaded) instead of Medium: a late Medium swap shifted the right-aligned cue (CLS). */
+  .hero__cue-arrow { font: 700 var(--text-label-field) var(--font-body); color: var(--color-bg-brass); }
+
+  /* ---------- Tablet ---------- */
+  @media (min-width: 768px) {
+    .hero { padding: 120px 40px 56px; }
+    .hero__title { font: 600 var(--text-display-lg) var(--font-display); letter-spacing: var(--tracking-display-lg); }
+    .hero__sub { margin-top: 20px; font: 400 var(--text-body-lg) var(--font-body); }
+    .hero__sub-more { display: inline; }
+    .hero__ctas { flex-direction: row; align-items: center; gap: 14px; margin-top: 28px; }
+    .hero__ctas .hero__cta { width: auto; }
+    .hero__body { gap: 48px; }
+  }
+
+  /* ---------- Desktop (21:307) ---------- */
+  @media (min-width: 1024px) {
+    /* Left-to-right overlay behind the text block + darker bottom for the strip and disclosure (21:311/21:312).
+       Figma 0.80 / 0.45 at 50% / 0.08 measured 2.66:1 (headline) and 3.67:1 (subcopy) where the text crosses
+       the bright window, so the middle is held darker: 0.80 / 0.62 at 45% / 0.40 at 62% / 0.10 at 85% / 0.08. */
+    .hero__overlay {
+      background: linear-gradient(to right,
+        rgb(var(--overlay-ink-rgb) / 0.8) 0%,
+        rgb(var(--overlay-ink-rgb) / 0.62) 45%,
+        rgb(var(--overlay-ink-rgb) / 0.4) 62%,
+        rgb(var(--overlay-ink-rgb) / 0.1) 85%,
+        rgb(var(--overlay-ink-rgb) / 0.08) 100%);
+    }
+    .hero__overlay-bottom {
+      display: block;
+      background: linear-gradient(to bottom,
+        rgb(var(--overlay-ink-rgb) / 0) 0%,
+        rgb(var(--overlay-ink-rgb) / 0.05) 60%,
+        rgb(var(--overlay-ink-rgb) / 0.55) 100%);
+    }
+    .hero__state { top: 120px; right: 96px; }  /* 25:47 */
+    .hero__cue--desktop {                      /* 25:49: right-aligned on the CTA row */
+      margin-left: auto;
+      padding: 10px 18px;
+    }
+  }
+  @media (min-width: 1200px) {
+    .hero__body { gap: 92px; }                 /* CTAs to strip */
+    .hero__bottom { gap: 14px; }
+    .hero__disclosure { align-self: flex-end; }
+  }
+  @media (min-width: 1280px) {
+    .hero { padding: 208px 96px 66px; }        /* text at x=96; disclosure ends 66px above the edge */
+    .hero__title { margin-top: 16px; font: 600 var(--text-display-xl) var(--font-display); letter-spacing: var(--tracking-display-xl); }
+    .hero .strip { margin-inline: 4px; }       /* strip at x=100, width 1240 */
+  }
+
+  /* ---------- Animated state ---------- */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 680px) {
+      :root.js { --hero-track: 180svh; }
+      @media (min-width: 768px) { :root.js { --hero-track: 220svh; } }
+
+      .js .hero-track {
+        height: var(--hero-track);
+        view-timeline: --hero-reveal block;
+        /* The default inset (auto) subtracts html's scroll-padding-top (96px), which started the reveal
+           8-12% in at scroll 0. The track starts at the top of the page, so use the full viewport. */
+        view-timeline-inset: 0;
+      }
+      .js .hero {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100svh;
+        min-height: 0;
+      }
+      .js .hero__before { display: block; }
+      .js .hero__after,
+      .js .hero__tape-rail,
+      .js .hero__state-before,
+      .js .hero__state-after,
+      .js .hero__cue {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --hero-reveal;
+        animation-range: contain 0% contain 100%;
+      }
+      .js .hero__after { animation-name: hero-after-rise; }
+      .js .hero__tape-rail { animation-name: hero-tape-rise; }
+      .js .hero__state { display: grid; }
+      .js .hero__state-before { animation-name: hero-label-out; }
+      .js .hero__state-after { animation-name: hero-label-in; }
+      .js .hero__cue { animation-name: hero-cue-out; }
+      .js .hero__cue--phone { display: inline-flex; }
+      @media (min-width: 1024px) {
+        .js .hero__cue--phone { display: none; }
+        .js .hero__cue--desktop { display: inline-flex; }
+      }
+    }
+  }
+
+  @keyframes hero-after-rise {
+    from { clip-path: inset(100% 0 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+  }
+  /* The tape's top line rides just above the clip edge: at the bottom edge at 0%, at the top edge at 100%. */
+  @keyframes hero-tape-rise {
+    from { transform: translateY(calc(100% - 14px)); }
+    to   { transform: translateY(-7px); }
+  }
+  @keyframes hero-label-out { 0%, 49.99% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes hero-label-in  { 0%, 49.99% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  @keyframes hero-cue-out   { 0% { opacity: 1; } 10%, 100% { opacity: 0; } }
+</style>

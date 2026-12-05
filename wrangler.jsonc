@@ -1,0 +1,67 @@
+// Cloudflare Workers with static assets. Docs checked 2026-11-25, and on 2026-11-28 for Prompt 07:
+//   https://developers.cloudflare.com/workers/static-assets/binding/
+//   https://developers.cloudflare.com/workers/static-assets/headers/
+//   https://developers.cloudflare.com/d1/reference/migrations/ (migrations_dir, d1_migrations table)
+//   https://developers.cloudflare.com/r2/api/workers/workers-api-reference/
+//   https://developers.cloudflare.com/workers/configuration/cron-triggers/ (triggers.crons; Free plan: 5 per account)
+//   https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/ (periods 10 or 60 s only: not used)
+//   https://developers.cloudflare.com/workers/configuration/secrets/
+//   https://developers.cloudflare.com/workers/wrangler/configuration/
+// Claude Code does not run deploy commands. The user deploys and sets secrets.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "alder-and-ash",
+  "main": "src/worker/index.js",
+  "compatibility_date": "2026-11-25",
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The Worker runs first only for the API; everything else is served as a static asset.
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+
+  "vars": {
+    "SITE_MODE": "demo"
+  },
+
+  // D1: quote leads (demo rows auto-expire). Created 2026-11-29 with `npx wrangler d1 create alder-and-ash-leads`;
+  //   migrations 0001 and 0002 applied with `--remote`. The id is not a secret.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "alder-and-ash-leads",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // R2: optional quote photos under quotes/<uuid>/. Deleted with their lead by the cron below; an R2 lifecycle
+  // rule on the quotes/ prefix is the backstop (see PLACEHOLDERS.md; the user adds it).
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "alder-and-ash-uploads"
+    }
+  ],
+
+  // Hourly: delete expired quote leads and their photos, clear IP hashes older than 24 hours (one Cron Trigger).
+  "triggers": {
+    "crons": ["17 * * * *"]
+  }
+
+  // Email (Prompt 08): NOT enabled. Demo mode shows the emails on the page and sends nothing. Live mode has no email
+  // adapter yet and records notify_status 'failed' / 'not_configured' (src/worker/lib/notify.js).
+  // Docs checked 2026-11-28 (Cloudflare Email Service, Email Sending is in beta):
+  //   https://developers.cloudflare.com/email-service/configuration/send-bindings/
+  //   https://developers.cloudflare.com/email-service/platform/pricing/
+  //   https://developers.cloudflare.com/email-service/observability/local-development/sending/
+  // A future adapter would add the binding below after a sending domain is onboarded (see PLACEHOLDERS.md):
+  // ,"send_email": [ { "name": "EMAIL" } ]
+
+  // Secrets (never in this file): IP_HASH_SALT (required by POST /api/quote; without it the endpoint answers 500),
+  // PHOTO_LINK_SECRET (private photo links, Prompt 08; without it no links are made and /api/photo answers 404),
+  // TURNSTILE_SECRET (Turnstile siteverify, Prompt 09; without it POST /api/quote answers 503). Set with `npx wrangler secret put <NAME>`, or locally in .dev.vars
+  // (git-ignored; names only in .dev.vars.example).
+}

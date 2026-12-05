@@ -1,0 +1,9 @@
+# Local secrets for `wrangler dev`. Copy to .dev.vars (git-ignored) and fill in your own values.
+# Never commit real values. Production: npx wrangler secret put <NAME>
+# IP_HASH_SALT: a long random string (e.g. 32+ random bytes, base64). Used to hash visitor IPs for the rate limit.
+IP_HASH_SALT=
+# PHOTO_LINK_SECRET: a long random string (32+ random bytes, base64). Signs the private photo links in the owner email.
+PHOTO_LINK_SECRET=
+# TURNSTILE_SECRET: the secret key of the Turnstile widget (Cloudflare dashboard). For local testing use one of
+# Cloudflare's documented test secrets (developers.cloudflare.com/turnstile/troubleshooting/testing/).
+TURNSTILE_SECRET=

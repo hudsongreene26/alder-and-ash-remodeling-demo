@@ -1,0 +1,73 @@
+---
+// BrassLine: the tape-measure line (signature element). Pure CSS, no image file.
+// 2px line, 1.5px ticks every 24px (7px tall), every 5th tick taller (12px). Matches 21:337 / 21:152 / 14:38.
+//  - variant "static": divider. tone "light" uses brass; it is decorative (aria-hidden).
+//  - variant "progress": sand track (border-default) with a brass filled fraction (0..1).
+//    Exposed as a progressbar only when ariaLabel is given (the form already shows "STEP 1 OF 3").
+//  - draw: the line draws left to right (clip-path only) as it scrolls into view, with a CSS scroll-driven
+//    animation (view timeline, range entry 0% to cover 40%) instead of a 700ms timer, so no script is needed.
+//    Fully drawn whenever JS is off, prefers-reduced-motion is set or animation-timeline is unsupported.
+interface Props {
+  variant?: "static" | "progress";
+  value?: number;
+  ariaLabel?: string;
+  draw?: boolean;
+  /** Progress fill changes instantly (quote form: "Instant, no animation"). */
+  instant?: boolean;
+  class?: string;
+  [key: string]: any;
+}
+const { variant = "static", value = 0, ariaLabel, draw = false, instant = false, class: className, ...rest } = Astro.props;
+const pct = Math.max(0, Math.min(1, value)) * 100;
+const a11y = variant === "progress" && ariaLabel
+  ? { role: "progressbar", "aria-label": ariaLabel, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(pct) }
+  : { "aria-hidden": "true" };
+---
+<div class:list={["brassline", `brassline--${variant}`, draw && "brassline--draw", instant && "brassline--instant", className]} {...a11y} {...rest} style={`--fill: ${pct}%`}>
+  {variant === "progress" && <span class="brassline__fill"></span>}
+</div>
+
+<style>
+  .brassline {
+    --tape: var(--color-bg-brass);
+    position: relative;
+    width: 100%;
+    height: 14px;
+    background:
+      linear-gradient(var(--tape), var(--tape)) 0 0 / 100% 2px no-repeat,
+      linear-gradient(to right, var(--tape) 1.5px, transparent 1.5px) 0 2px / 120px 12px repeat-x,
+      linear-gradient(to right, var(--tape) 1.5px, transparent 1.5px) 0 2px / 24px 7px repeat-x;
+  }
+  .brassline--progress { --tape: var(--color-border-default); }
+  .brassline__fill {
+    position: absolute;
+    inset: 0;
+    --tape: var(--color-bg-brass);
+    clip-path: inset(0 calc(100% - var(--fill)) 0 0);
+    transition: clip-path 400ms ease;
+    background:
+      linear-gradient(var(--tape), var(--tape)) 0 0 / 100% 2px no-repeat,
+      linear-gradient(to right, var(--tape) 1.5px, transparent 1.5px) 0 2px / 120px 12px repeat-x,
+      linear-gradient(to right, var(--tape) 1.5px, transparent 1.5px) 0 2px / 24px 7px repeat-x;
+  }
+
+  .brassline--instant .brassline__fill { transition: none; }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.js) .brassline--draw {
+        /* Longhands only: the build's CSS minifier drops the animation shorthand + animation-timeline pair. */
+        animation-name: brassline-draw;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+    }
+  }
+  @keyframes brassline-draw {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+  }
+</style>

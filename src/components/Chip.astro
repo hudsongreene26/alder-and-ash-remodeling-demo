@@ -1,0 +1,102 @@
+---
+// Chip: Figma Chip 1:62 (Selected=false / true).
+// Semantics follow the use:
+//  - "checkbox" / "radio": form choices (quote form). A real input, visually hidden, drives the look.
+//  - "toggle": filter buttons (gallery). <button aria-pressed>.
+interface Props {
+  label: string;
+  as?: "checkbox" | "radio" | "toggle";
+  name?: string;
+  value?: string;
+  selected?: boolean;
+  disabled?: boolean;
+  invalid?: boolean;
+  forceState?: "hover" | "focus";
+  class?: string;
+  [key: string]: any;
+}
+const {
+  label,
+  as = "toggle",
+  name,
+  value = label,
+  selected = false,
+  disabled = false,
+  invalid = false,
+  forceState,
+  class: className,
+  ...rest
+} = Astro.props;
+const classes = ["chip", forceState && `is-${forceState}`, className];
+---
+{as === "toggle" ? (
+  <button type="button" class:list={classes} aria-pressed={selected ? "true" : "false"} disabled={disabled} {...rest}>
+    <span class="chip__face">{label}</span>
+  </button>
+) : (
+  <label class:list={classes}>
+    <input
+      class="chip__input visually-hidden"
+      type={as}
+      name={name}
+      value={value}
+      checked={selected}
+      disabled={disabled}
+      aria-invalid={invalid ? "true" : undefined}
+      {...rest}
+    />
+    <span class="chip__face">{label}</span>
+  </label>
+)}
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    min-height: 44px;                              /* 44px target; the visible face stays 40px (Figma) */
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .chip__face {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;                              /* Figma 40px tall */
+    padding: var(--space-2) var(--space-4);         /* 8 / 16 */
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    background: var(--color-bg-white);
+    color: var(--color-text-ink);
+    font: 400 var(--text-body-sm) var(--font-body);
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  /* hover (derived: sand fill on unselected) */
+  .chip:hover .chip__face, .chip.is-hover .chip__face { background: var(--color-bg-sand); }
+
+  /* selected: walnut fill, cream text */
+  .chip[aria-pressed="true"] .chip__face,
+  .chip__input:checked + .chip__face {
+    background: var(--color-bg-walnut);
+    color: var(--color-text-on-walnut);
+  }
+  .chip[aria-pressed="true"]:hover .chip__face,
+  .chip:hover .chip__input:checked + .chip__face { background: var(--hover-walnut); }
+
+  /* focus: ring goes on the visible face */
+  .chip:focus-visible { outline: none; }
+  .chip:focus-visible .chip__face,
+  .chip__input:focus-visible + .chip__face,
+  .chip.is-focus .chip__face {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* error: Figma keeps chips unchanged and shows a message below the group (14:30).
+     The input carries aria-invalid; no extra chip styling. */
+
+  .chip:disabled, .chip:has(.chip__input:disabled) { cursor: not-allowed; }
+  .chip:disabled .chip__face, .chip__input:disabled + .chip__face { opacity: 0.45; }
+</style>

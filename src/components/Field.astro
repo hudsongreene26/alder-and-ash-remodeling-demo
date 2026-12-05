@@ -1,0 +1,74 @@
+---
+// Field: Figma Field 1:78 (Default / Focus / Error). Label, input, hint or error message.
+interface Props {
+  id: string;
+  label: string;
+  type?: "text" | "email" | "tel";
+  name?: string;
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  autocomplete?: string;
+  inputmode?: "text" | "email" | "tel" | "numeric";
+  maxlength?: number;
+  forceState?: "hover" | "focus";
+  class?: string;
+}
+const {
+  id, label, type = "text", name = id, value, placeholder, hint, error,
+  required = false, disabled = false, autocomplete, inputmode, maxlength, forceState, class: className,
+} = Astro.props;
+const msgId = `${id}-msg`;
+const hasMsg = Boolean(error || hint);
+---
+<div class:list={["field", error && "field--error", forceState && `is-${forceState}`, className]}>
+  <label class="field__label" for={id}>{label}</label>
+  <input
+    class="field__input"
+    id={id}
+    name={name}
+    type={type}
+    value={value}
+    placeholder={placeholder}
+    required={required}
+    disabled={disabled}
+    autocomplete={autocomplete}
+    inputmode={inputmode}
+    maxlength={maxlength}
+    aria-invalid={error ? "true" : undefined}
+    aria-describedby={hasMsg ? msgId : undefined}
+  />
+  {hasMsg && <p class="field__msg" id={msgId}>{error || hint}</p>}
+</div>
+
+<style>
+  .field { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 560px; }
+  .field__label { font: 500 var(--text-label-field) var(--font-body); color: var(--color-text-ink); }
+  .field__input {
+    width: 100%;
+    min-height: 52px;
+    padding: var(--space-3) var(--space-4);
+    border: 1.5px solid var(--color-border-field);
+    border-radius: var(--radius-button);
+    background: var(--color-bg-white);
+    color: var(--color-text-ink);
+    font: 400 var(--text-body-md) var(--font-body);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .field__input::placeholder { color: var(--color-text-muted); opacity: 1; }
+  .field__input:hover, .field.is-hover .field__input { border-color: var(--color-text-muted); }
+  /* Focus (1:68): 2px walnut border. The extra 0.5px is drawn inset so nothing shifts. */
+  .field__input:focus, .field.is-focus .field__input {
+    outline: none;
+    border-color: var(--color-bg-walnut);
+    box-shadow: inset 0 0 0 0.5px var(--color-bg-walnut);
+  }
+  .field__msg { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); }
+  .field--error .field__input { border-color: var(--color-border-error); }
+  .field--error .field__input:focus { border-color: var(--color-border-error); box-shadow: inset 0 0 0 0.5px var(--color-border-error); }
+  .field--error .field__msg { color: var(--color-text-error); }
+  .field__input:disabled { background: var(--color-bg-page); color: var(--color-text-muted); cursor: not-allowed; }
+</style>

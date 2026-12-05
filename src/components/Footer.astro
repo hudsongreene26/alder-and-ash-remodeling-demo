@@ -1,0 +1,67 @@
+---
+// Footer: ink band, cream text (21:294 desktop, 29:219 phone). Demo footer line on every page.
+// "Privacy" (Figma link row) points at /privacy (Prompt 06).
+import Wordmark from "./Wordmark.astro";
+import { site, sectionHref } from "../data/site.js";
+const href = (h: string) => sectionHref(h, Astro.url.pathname);
+const links = [...site.nav, site.privacyLink];
+---
+<footer class="site-footer on-dark">
+  <div class="container site-footer__inner">
+    <div class="site-footer__top">
+      <a class="site-footer__brand" href="/" aria-label={`${site.name}, home`}><Wordmark tone="dark" /></a>
+      <nav class="site-footer__links" aria-label="Footer">
+        <ul role="list">
+          {links.map((item) => <li><a href={href(item.href)}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+    <p class="site-footer__contact">
+      <a href={site.phone.href}>{site.phone.display}</a>
+      <span aria-hidden="true">&nbsp;·&nbsp;</span>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <span class="site-footer__sep" aria-hidden="true">&nbsp;·&nbsp;</span>
+      <span class="site-footer__area">{site.serviceAreaLine}</span>
+    </p>
+    <p class="site-footer__demo">{site.demoFooterLine}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-bg-ink);
+    color: var(--color-text-on-walnut);
+    padding: 40px 0 120px;                      /* phone: 120 bottom clears the sticky call bar */
+  }
+  .site-footer__inner { display: flex; flex-direction: column; gap: var(--space-3); }
+  .site-footer__top { display: flex; flex-direction: column; gap: var(--space-3); }
+  /* 44px tap targets without changing the look: padding grows the hit area, an equal negative margin
+     keeps the text where the Figma frame puts it. */
+  .site-footer__brand {
+    text-decoration: none; align-self: flex-start;
+    display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px;
+  }
+  .site-footer a { color: inherit; }
+  .site-footer__links { display: none; }        /* phone frame shows no link row */
+  .site-footer__contact, .site-footer__demo { font: 400 var(--text-body-sm) var(--font-body); }
+  .site-footer__contact a { text-decoration: none; display: inline-block; padding-block: 12px; margin-block: -12px; }
+  .site-footer__contact a:hover { text-decoration: underline; }
+  .site-footer__sep { display: none; }
+  .site-footer__area { display: block; margin-top: var(--space-3); }
+
+  @media (min-width: 768px) {
+    .site-footer { padding: 64px 0 48px; }
+    .site-footer__inner { gap: var(--space-4); }
+    .site-footer__top { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+    .site-footer__links { display: block; }
+    .site-footer__links ul { display: flex; flex-wrap: wrap; gap: var(--space-2) 28px; margin: 0; }
+    .site-footer__links a {
+      font: 400 var(--text-body-md) var(--font-body); text-decoration: none;
+      display: inline-block; padding-block: 10px; margin-block: -10px;
+    }
+    .site-footer__brand { margin-block: -5px; }   /* desktop wordmark is 34px tall */
+    .site-footer__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .site-footer__sep { display: inline; }
+    .site-footer__area { display: inline; margin: 0; }
+  }
+</style>

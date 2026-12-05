@@ -1,0 +1,103 @@
+---
+// Button: Figma Button 1:57 (Primary / Secondary / Brass x Default / Large)
+// plus "ghost-on-dark" (hand-built in hero frames 21:331 / 29:248).
+// Renders <a> when href is given, otherwise <button>. Minimum height 44px.
+interface Props {
+  variant?: "primary" | "secondary" | "brass" | "ghost-on-dark";
+  size?: "default" | "large";
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+  block?: boolean;
+  /** Showcase only: force a visual state on the scaffold-check page. */
+  forceState?: "hover" | "focus";
+  class?: string;
+  [key: string]: any;
+}
+const {
+  variant = "primary",
+  size = "default",
+  href,
+  type = "button",
+  disabled = false,
+  block = false,
+  forceState,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = [
+  "btn",
+  `btn--${variant}`,
+  `btn--${size}`,
+  block && "btn--block",
+  forceState && `is-${forceState}`,
+  variant === "ghost-on-dark" && "on-dark",
+  className,
+];
+---
+{href && !disabled ? (
+  <a href={href} class:list={classes} {...rest}><slot /></a>
+) : href && disabled ? (
+  <a role="link" aria-disabled="true" class:list={classes} {...rest}><slot /></a>
+) : (
+  <button type={type} disabled={disabled} class:list={classes} {...rest}><slot /></button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-3) var(--space-5);       /* default: 12 / 24 */
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-button);
+    font: 700 var(--text-label-button) var(--font-body);
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .btn--large {
+    min-height: 52px;
+    padding: var(--space-4) var(--space-6);       /* large: 16 / 32 */
+  }
+  .btn--block { display: flex; width: 100%; }
+
+  /* Primary: walnut fill, cream text (9.0:1) */
+  .btn--primary { background: var(--color-bg-walnut); border-color: var(--color-bg-walnut); color: var(--color-text-on-walnut); }
+  .btn--primary:hover, .btn--primary.is-hover { background: var(--hover-walnut); border-color: var(--hover-walnut); }
+
+  /* Secondary: walnut outline, ink text, transparent fill */
+  .btn--secondary { background: transparent; border-color: var(--color-border-strong); color: var(--color-text-ink); }
+  .btn--secondary:hover, .btn--secondary.is-hover { background: var(--color-bg-sand); }
+
+  /* Brass: brass fill, ink text (5.0:1) */
+  .btn--brass { background: var(--color-bg-brass); border-color: var(--color-bg-brass); color: var(--color-text-ink); }
+  .btn--brass:hover, .btn--brass.is-hover { background: var(--hover-brass); border-color: var(--color-bg-ink); }
+
+  /* Ghost on dark: cream outline + cream text over dark photos (21:331: 16/28 padding) */
+  .btn--ghost-on-dark {
+    background: transparent;
+    border-color: var(--color-text-on-walnut);
+    color: var(--color-text-on-walnut);
+    padding-inline: 28px;
+  }
+  .btn--ghost-on-dark.btn--large { padding: var(--space-4) 28px; }
+  .btn--ghost-on-dark:hover, .btn--ghost-on-dark.is-hover { background: rgb(246 240 230 / 0.14); }
+
+  .btn.is-focus {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  .btn--ghost-on-dark:focus-visible, .btn--ghost-on-dark.is-focus { outline-color: var(--focus-ring-color-on-dark); }
+
+  .btn:disabled, .btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+// Hours and service area (Figma desktop 48:138, phone 49:176). Walnut band after the Quote section.
+// Three columns from 900px, stacked below. Copy in site.visitSection; phone and email from site.phone / site.email.
+// Column labels are H2s (styled as eyebrows) so the band is reachable by heading navigation.
+import { site } from "../../data/site.js";
+const v = site.visitSection;
+---
+<section id="visit" class="visit on-dark" aria-label={v.label}>
+  <div class="container visit__inner">
+    <div class="visit__col">
+      <h2 class="visit__label">{v.hours.heading}</h2>
+      {v.hours.lines.map((l) => <p>{l}</p>)}
+    </div>
+    <div class="visit__col">
+      <h2 class="visit__label">{v.area.heading}</h2>
+      <p>{v.area.text}</p>
+    </div>
+    <div class="visit__col">
+      <h2 class="visit__label">{v.contact.heading}</h2>
+      <p><a href={site.phone.href}>{site.phone.display}</a></p>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p>{v.contact.note}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit {
+    padding-block: 48px;
+    background: var(--color-bg-walnut);
+    color: var(--color-text-on-walnut);
+    font: 400 var(--text-body-md) var(--font-body);
+  }
+  .visit__inner { display: flex; flex-direction: column; gap: 28px; }
+  @media (max-width: 767px) { .visit__inner { padding-inline: 24px; } }
+  .visit__col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .visit__label {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    text-transform: uppercase;
+  }
+  /* Underline on hover and focus only. Padding + equal negative margin: 44px tap height, same layout. */
+  .visit a {
+    display: inline-block;
+    padding-block: 9.5px;           /* (44 - 25) / 2 */
+    margin-block: -9.5px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .visit a:hover,
+  .visit a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (min-width: 900px) {
+    .visit { padding-block: 72px; font: 400 var(--text-body-lg) var(--font-body); }
+    .visit__inner { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 64px; }
+    .visit__col { gap: 12px; }
+    .visit a { padding-block: 8px; margin-block: -8px; }   /* (44 - 28) / 2 */
+  }
+</style>

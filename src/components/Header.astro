@@ -1,0 +1,176 @@
+---
+// Header: floating cream pill nav.
+// Desktop (>=1080px, 21:313): wordmark | section links | phone + "Get a free quote".
+// Phone/tablet (29:234): wordmark | menu button that opens a panel with the same links.
+// No JS: the menu button is hidden and the links show in a row under the pill (page stays usable).
+// Overlay mode (Home): the header spans the hero's scroll track (--hero-track, set by Hero.astro) and the bar
+// inside is sticky, so the pill stays pinned over the photo exactly as long as the hero is pinned (it is part
+// of the hero frame in Figma 21:307 / 29:229), then scrolls away with it.
+import Wordmark from "./Wordmark.astro";
+import Button from "./Button.astro";
+import { site, sectionHref } from "../data/site.js";
+
+interface Props {
+  /** Float over the hero photo (absolute) instead of sitting in the flow. */
+  overlay?: boolean;
+}
+const { overlay = true } = Astro.props;
+const href = (h: string) => sectionHref(h, Astro.url.pathname);
+---
+<header class:list={["site-header", overlay && "site-header--overlay"]}>
+  <div class="site-header__bar">
+  <nav class="pill" aria-label="Main">
+    <a class="pill__brand" href="/" aria-label={`${site.name}, home`}><Wordmark /></a>
+
+    <ul class="pill__links" role="list">
+      {site.nav.map((item) => <li><a href={href(item.href)}>{item.label}</a></li>)}
+    </ul>
+
+    <div class="pill__actions">
+      <a class="pill__phone" href={site.phone.href}>{site.phone.display}</a>
+      <Button href={href(site.primaryCta.href)}>{site.primaryCta.label}</Button>
+    </div>
+
+    <button class="pill__menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+      <span class="visually-hidden">Menu</span>
+      <span class="pill__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+
+  <div class="menu" id="site-menu" data-menu hidden>
+    <ul class="menu__links" role="list">
+      {site.nav.map((item) => <li><a href={href(item.href)} data-menu-link>{item.label}</a></li>)}
+    </ul>
+    <div class="menu__actions">
+      <Button href={site.phone.href} variant="secondary" block>Call {site.phone.display}</Button>
+      <Button href={href(site.primaryCta.href)} block data-menu-link>{site.primaryCta.label}</Button>
+    </div>
+  </div>
+  </div>
+</header>
+
+<script>
+  // Phone menu disclosure: toggle, close on link click, Escape, or outside click.
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.querySelector<HTMLElement>("[data-menu]");
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.querySelector(".visually-hidden")!.textContent = open ? "Close menu" : "Menu";
+      menu.hidden = !open;
+    };
+    toggle.addEventListener("click", () => setOpen(menu.hidden));
+    menu.querySelectorAll("[data-menu-link]").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) { setOpen(false); toggle.focus(); }
+    });
+    document.addEventListener("click", (e) => {
+      const t = e.target as Node;
+      if (!menu.hidden && !menu.contains(t) && !toggle.contains(t)) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 50;
+  }
+  .site-header__bar { padding: 12px; }             /* phone: pill at 12,12 (29:234) */
+  @media (min-width: 1080px) {
+    .site-header__bar { padding: 28px 40px; }      /* desktop: pill at 40,28 (21:313) */
+  }
+  .site-header--overlay {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--hero-track, auto);
+    pointer-events: none;                          /* the tall wrapper must not block the hero */
+  }
+  .site-header--overlay .site-header__bar {
+    position: sticky;
+    top: 0;
+    pointer-events: auto;
+  }
+
+  .pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 56px;
+    padding: 6px 6px 6px 20px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-page);
+  }
+  .pill__brand { text-decoration: none; border-radius: var(--radius-button); display: inline-flex; align-items: center; min-height: 44px; }  /* 44px target inside the 56/64px pill */
+  .pill__links, .pill__actions { display: none; }
+
+  .pill__menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+  }
+  .pill__menu:hover { background: var(--color-bg-sand); }
+  .pill__bars { display: flex; flex-direction: column; gap: 5px; }
+  .pill__bars span { display: block; width: 24px; height: 2.5px; background: var(--color-text-ink); }
+
+  .menu {
+    margin-top: var(--space-2);
+    padding: var(--space-5);
+    border-radius: var(--radius-card);
+    background: var(--color-bg-page);
+  }
+  .menu__links { display: flex; flex-direction: column; margin: 0 0 var(--space-5); }
+  .menu__links a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    border-bottom: 1px solid var(--color-border-default);
+    font: 600 var(--text-heading-xs) var(--font-display);
+    color: var(--color-text-ink);
+    text-decoration: none;
+  }
+  .menu__actions { display: flex; flex-direction: column; gap: var(--space-3); }
+
+  /* No-JS (phone/tablet): no menu button; one compact row of the section links under the pill.
+     The call and quote buttons are left out here because the hero and the call bar already show them,
+     and a taller panel would cover the hero text. */
+  :global(.no-js) .pill__menu { display: none; }
+  :global(.no-js) .menu,
+  :global(.no-js) .menu[hidden] { display: block; padding: 0 var(--space-4); }
+  :global(.no-js) .menu__links { flex-flow: row wrap; gap: 0 var(--space-4); margin: 0; }
+  :global(.no-js) .menu__links a { border: 0; min-height: 44px; font: 400 var(--text-body-md) var(--font-body); }
+  :global(.no-js) .menu__actions { display: none; }
+
+  @media (min-width: 1080px) {
+    .pill { min-height: 64px; padding: 10px 10px 10px 28px; }
+    .pill__links {
+      display: flex;
+      gap: var(--space-6);
+      margin: 0;
+    }
+    .pill__links a {
+      font: 400 var(--text-body-md) var(--font-body);
+      color: var(--color-text-ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .pill__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .pill__actions { display: flex; align-items: center; gap: 20px; }
+    .pill__phone {
+      font: 700 var(--text-label-button) var(--font-body);
+      color: var(--color-text-ink);
+      text-decoration: none;
+      padding-block: var(--space-3);
+    }
+    .pill__phone:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .pill__menu, .menu, :global(.no-js) .menu, :global(.no-js) .menu[hidden] { display: none; }
+  }
+</style>

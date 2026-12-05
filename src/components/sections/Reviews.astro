@@ -1,0 +1,74 @@
+---
+// Reviews, labelled SAMPLES (Figma desktop 48:76, phone 49:114; Review card component 47:82).
+// Sand band. Three equal-height cards from 1024px, one column below. Data: src/data/reviews.json.
+// No names, no ratings, no photos, no review schema markup. Every card carries the SAMPLE tag.
+import { site } from "../../data/site.js";
+import data from "../../data/reviews.json";
+const s = site.reviewsSection;
+const reviews = data.reviews.filter((r) => r.sample === true);
+if (reviews.length !== data.reviews.length) throw new Error("reviews.json: every review must have sample: true");
+---
+<section id="reviews" class="reviews" aria-labelledby="reviews-title">
+  <div class="container reviews__inner">
+    <div class="reviews__head">
+      <p class="reviews__eyebrow">{s.eyebrow}</p>
+      <h2 class="reviews__title" id="reviews-title">{s.heading}</h2>
+      <p class="reviews__note">{s.note}</p>
+    </div>
+    <ul class="reviews__list" role="list">
+      {reviews.map((r) => (
+        <li class="review" data-review={r.id}>
+          <figure class="review__figure">
+            <p class="review__tag">{s.tag}</p>
+            <blockquote class="review__quote"><p>{r.quote}</p></blockquote>
+            <figcaption class="review__by">{r.attribution}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .reviews { padding-block: 56px; background: var(--color-bg-sand); }
+  .reviews__inner { display: flex; flex-direction: column; gap: 32px; }
+  @media (max-width: 767px) { .reviews__inner { padding-inline: 24px; } }
+
+  .reviews__head { display: flex; flex-direction: column; gap: 12px; }
+  .reviews__eyebrow {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    color: var(--color-text-brass-small);
+  }
+  .reviews__title { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); color: var(--color-text-ink); }
+  .reviews__note { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-muted); }
+
+  .reviews__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .review {
+    background: var(--color-bg-white);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-card);
+    padding: 28px;
+  }
+  .review__figure { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; margin: 0; }
+  .review__tag {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-sand);
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    color: var(--color-text-brass-small);
+  }
+  .review__quote { margin: 0; font: 400 var(--text-body-lg) var(--font-body); color: var(--color-text-ink); }
+  .review__by { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); white-space: pre-wrap; } /* keeps "  ·  " */
+
+  @media (min-width: 900px) {
+    .reviews { padding-block: 96px; }
+    .reviews__inner { gap: 48px; }
+    .reviews__head { gap: 16px; }
+    .reviews__title { font: 600 var(--text-display-md) var(--font-display); letter-spacing: var(--tracking-display-md); }
+  }
+  @media (min-width: 1024px) {
+    .reviews__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } /* grid rows stretch: equal heights */
+  }
+</style>

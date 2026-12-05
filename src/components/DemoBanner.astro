@@ -1,0 +1,8 @@
+---
+// DemoBanner: required on every form (brief). Uses the Info alert, as the module frames do (14:30 etc.).
+import Alert from "./Alert.astro";
+import { site } from "../data/site.js";
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<Alert type="info" class={className} data-demo-banner>{site.demoBanner}</Alert>

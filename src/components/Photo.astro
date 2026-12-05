@@ -1,0 +1,71 @@
+---
+// Photo: renders an entry from src/data/images.js with its alt, width and height.
+// Lazy by default; pass eager for above-the-fold images. Output: responsive WebP (Astro built-in, no extra deps).
+// AVIF and art-directed sizes are tuned in the image optimisation step later.
+import { Image } from "astro:assets";
+import { images } from "../data/images.js";
+
+interface Props {
+  name: keyof typeof images;
+  sizes?: string;
+  eager?: boolean;
+  /** fetchpriority. Defaults to "high" when eager, "auto" otherwise. */
+  priority?: "high" | "auto" | "low";
+  /** Override alt only when the context needs it; defaults to the imagery table. */
+  alt?: string;
+  /** e.g. "30% 50%" to reuse a photo with a different crop. */
+  objectPosition?: string;
+  /**
+   * Media query under which the photo is never downloaded: a <picture> <source> with a 1x1 blank
+   * image matches first, so the browser does not fetch the real file (e.g. "(prefers-reduced-motion: reduce)").
+   */
+  skipWhen?: string;
+  class?: string;
+}
+const {
+  name, sizes = "100vw", eager = false, priority, alt, objectPosition, skipWhen, class: className,
+} = Astro.props;
+const entry = images[name];
+if (!entry) throw new Error(`Photo: unknown image "${String(name)}". Add it to src/data/images.js.`);
+const widths = [390, 640, 960, 1280, entry.width].filter((w, i, a) => w <= entry.width && a.indexOf(w) === i);
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+---
+{skipWhen ? (
+  <picture class="photo-picture">
+    <source media={skipWhen} srcset={BLANK} />
+    <Image
+      src={entry.src}
+      alt={alt ?? entry.alt}
+      width={entry.width}
+      height={entry.height}
+      widths={widths}
+      sizes={sizes}
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={priority ?? (eager ? "high" : "auto")}
+      decoding={eager ? "sync" : "async"}
+      class:list={["photo", className]}
+      style={objectPosition ? `object-position: ${objectPosition}` : undefined}
+      data-image={entry.file}
+    />
+  </picture>
+) : (
+  <Image
+    src={entry.src}
+    alt={alt ?? entry.alt}
+    width={entry.width}
+    height={entry.height}
+    widths={widths}
+    sizes={sizes}
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={priority ?? (eager ? "high" : "auto")}
+    decoding={eager ? "sync" : "async"}
+    class:list={["photo", className]}
+    style={objectPosition ? `object-position: ${objectPosition}` : undefined}
+    data-image={entry.file}
+  />
+)}
+
+<style>
+  .photo { width: 100%; height: 100%; object-fit: cover; }
+  .photo-picture { display: contents; }
+</style>

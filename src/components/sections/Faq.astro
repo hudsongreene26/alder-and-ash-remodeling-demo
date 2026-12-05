@@ -1,0 +1,107 @@
+---
+// FAQ (Figma desktop 48:97, phone 49:135; FAQ item component 47:81, Closed 47:67 / Open 47:74).
+// Native <details>/<summary>: works with JS off, no script. First item open on load; items are independent.
+// Instant open/close (no animation, with or without reduced motion). Questions live in src/data/faq.json.
+import { site } from "../../data/site.js";
+import data from "../../data/faq.json";
+const s = site.faqSection;
+---
+<section id="faq" class="faq" aria-labelledby="faq-title">
+  <div class="container faq__inner">
+    <div class="faq__intro">
+      <p class="faq__eyebrow">{s.eyebrow}</p>
+      <h2 class="faq__title" id="faq-title">{s.heading}</h2>
+      <p class="faq__lede">{s.intro.before}<a href={s.intro.href}>{s.intro.link}</a>{s.intro.after}</p>
+    </div>
+    <div class="faq__list">
+      {data.items.map((item, i) => (
+        <details class="faq-item" open={i === 0}>
+          <summary class="faq-item__q">
+            <span class="faq-item__text">{item.question}</span>
+            <span class="faq-item__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-item__a"><p>{item.answer}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { padding-block: 56px; background: var(--color-bg-page); }
+  .faq__inner { display: flex; flex-direction: column; gap: 32px; }
+  @media (max-width: 767px) { .faq__inner { padding-inline: 24px; } }
+
+  .faq__intro { display: flex; flex-direction: column; gap: 12px; }
+  .faq__eyebrow {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    color: var(--color-text-brass-small);
+  }
+  .faq__title { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); color: var(--color-text-ink); }
+  .faq__lede { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-muted); }
+  .faq__lede a { text-underline-offset: 3px; }
+
+  .faq__list { display: flex; flex-direction: column; min-width: 0; }
+  .faq-item { border-bottom: 1px solid var(--color-border-default); }   /* 1px divider under every item */
+
+  /* The whole row is the click target (min 44px; 82px for a one-line question). */
+  .faq-item__q {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 44px;
+    padding-block: 24px;
+    list-style: none;
+    cursor: pointer;
+    font: 600 var(--text-heading-xs) var(--font-display);
+    color: var(--color-text-ink);
+  }
+  /* Focus ring drawn inside the row's 24px padding (4px in from top and bottom) and 8px outside the text column,
+     so it clears the question, the +/− and the answer below; same 2px walnut ring as elsewhere.
+     position: relative only while focused: on every row it changed text rasterisation (no layout effect). */
+  .faq-item__q:focus-visible { outline: none; position: relative; }
+  .faq-item__q:focus-visible::before {
+    content: "";
+    position: absolute;
+    inset: 4px -8px;
+    border: var(--focus-ring-width) solid var(--focus-ring-color);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .faq-item__q::-webkit-details-marker { display: none; }
+  .faq-item__q::marker { content: ""; }
+  .faq-item__text { flex: 1 1 auto; min-width: 0; }
+
+  /* + / − in dark brass, drawn with CSS (two bars; the vertical one is hidden when open). */
+  /* 34px tall like the frame's glyph line (heading/sm 28/34), so a one-line row is 24 + 34 + 24 = 82px. */
+  .faq-item__icon { position: relative; flex: none; width: 14px; height: 34px; margin-inline: 2px; }
+  .faq-item__icon::before,
+  .faq-item__icon::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    background: var(--color-text-brass-small);
+  }
+  .faq-item__icon::before { width: 13px; height: 1.5px; margin: -0.75px 0 0 -6.5px; }
+  .faq-item__icon::after  { width: 1.5px; height: 13px; margin: -6.5px 0 0 -0.75px; }
+  .faq-item[open] .faq-item__icon::after { display: none; }
+
+  .faq-item__a {
+    padding: 0 64px 28px 0;
+    font: 400 var(--text-body-md) var(--font-body);
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 900px) {
+    .faq { padding-block: 96px; }
+    .faq__inner {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      column-gap: 80px;
+      align-items: start;
+    }
+    .faq__intro { gap: 20px; }
+    .faq__title { font: 600 var(--text-display-md) var(--font-display); letter-spacing: var(--tracking-display-md); }
+  }
+</style>

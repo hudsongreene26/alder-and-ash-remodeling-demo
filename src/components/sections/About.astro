@@ -1,0 +1,64 @@
+---
+// About (Figma desktop 48:66, phone 49:104). Two columns from 900px (image left 560x460, text right,
+// vertically centred, 80px gap); stacked below (image first, 342x240 on a 390 phone, full width).
+// Copy lives in site.aboutSection. No animation.
+import Photo from "../Photo.astro";
+import { site } from "../../data/site.js";
+const s = site.aboutSection;
+---
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="container about__inner">
+    <div class="about__media">
+      <Photo name="aboutWorkbench" sizes="(min-width: 1280px) 560px, (min-width: 900px) calc(50vw - 80px), calc(100vw - 48px)" />
+    </div>
+    <div class="about__text">
+      <p class="about__eyebrow">{s.eyebrow}</p>
+      <h2 class="about__title" id="about-title">{s.heading}</h2>
+      <p class="about__body">{s.body}</p>
+      <ul class="about__checks" role="list">
+        {s.checks.map((c) => <li><span aria-hidden="true">✓</span>{c}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { padding-block: 56px; background: var(--color-bg-page); }
+  .about__inner { display: flex; flex-direction: column; gap: 32px; }
+  @media (max-width: 767px) { .about__inner { padding-inline: 24px; } }  /* phone frame: 24px sides */
+
+  .about__media {
+    aspect-ratio: 342 / 240;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--color-bg-sand);   /* shows only while the lazy image loads */
+  }
+  .about__text { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .about__eyebrow {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    color: var(--color-text-brass-small);
+  }
+  .about__title { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); color: var(--color-text-ink); }
+  .about__body { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-muted); }
+  .about__checks {
+    display: flex; flex-direction: column; gap: 10px;
+    font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-ink);
+  }
+  .about__checks li { display: flex; gap: 0.5em; }   /* "✓  text": two spaces in the frame */
+
+  @media (min-width: 900px) {
+    .about { padding-block: 96px; }
+    .about__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);  /* 560 | 560 at a 1200 content width */
+      column-gap: 80px;
+      align-items: center;
+    }
+    .about__media { aspect-ratio: 560 / 460; }
+    .about__text { gap: 20px; }
+    .about__title { font: 600 var(--text-display-md) var(--font-display); letter-spacing: var(--tracking-display-md); }
+    .about__body { font: 400 var(--text-body-lg) var(--font-body); }
+    .about__checks { gap: 12px; }
+  }
+</style>

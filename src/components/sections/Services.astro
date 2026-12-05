@@ -1,0 +1,61 @@
+---
+// Services (Figma desktop 21:121, phone 29:97). Phone layout below 1200px, as the hero does.
+// Desktop: intro column (380) | list column (740), 80px gap; divider after every row (including row 4).
+// Phone: eyebrow, H2, then rows with a divider above each row (none after row 4); intro paragraph hidden.
+import ServiceRow from "../ServiceRow.astro";
+import { site } from "../../data/site.js";
+const s = site.servicesSection;
+---
+<section id="services" class="services" aria-labelledby="services-title">
+  <div class="container services__inner">
+    <div class="services__intro">
+      <p class="services__eyebrow">{s.eyebrow}</p>
+      <h2 class="services__title" id="services-title">{s.heading}</h2>
+      <p class="services__lede">{s.intro}</p>
+    </div>
+    <ul class="services__list" role="list">
+      {site.services.map((svc) => (
+        <li class="services__item">
+          <ServiceRow
+            number={svc.number}
+            name={svc.name}
+            descriptionLong={svc.descriptionLong}
+            descriptionShort={svc.descriptionShort}
+            href={s.rowHref}
+            quoteService={svc.key}
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services { padding-block: 56px; }  /* anchor offset: html scroll-padding-top (global.css) */
+  .services__inner { display: flex; flex-direction: column; gap: 20px; }
+  .services__intro { display: flex; flex-direction: column; gap: 20px; }
+  .services__eyebrow {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    color: var(--color-text-brass-small);
+  }
+  .services__title { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); }
+  .services__lede { display: none; font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-muted); }
+  .services__list { margin: 0; }
+  .services__item { border-top: 1px solid var(--color-border-default); }
+  .services__item:last-child > :global(.srow) { padding-bottom: 0; }   /* phone frame ends 56px below row 4 (634px) */
+
+  @media (min-width: 1200px) {
+    .services { padding-block: 96px; }
+    .services__inner {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 740px);
+      column-gap: 80px;
+      align-items: start;
+    }
+    .services__title { font: 600 var(--text-display-md) var(--font-display); letter-spacing: var(--tracking-display-md); }
+    .services__lede { display: block; }
+    .services__item { border-top: 0; border-bottom: 1px solid var(--color-border-default); }
+    .services__item:last-child > :global(.srow) { padding-bottom: 28px; }
+  }
+</style>

@@ -1,0 +1,23 @@
+{
+  "_note": "SAMPLE reviews for the demo (Figma 48:76 / 49:114). Every entry must keep sample: true. No names, ratings, photos or review schema.",
+  "reviews": [
+    {
+      "id": "sample-kitchen",
+      "quote": "They showed up when they said they would and kept the house clean the whole time.",
+      "attribution": "A customer  ·  Kitchen remodel (sample)",
+      "sample": true
+    },
+    {
+      "id": "sample-bathroom",
+      "quote": "The quote was clear and the price did not change. No surprises.",
+      "attribution": "A customer  ·  Bathroom remodel (sample)",
+      "sample": true
+    },
+    {
+      "id": "sample-addition",
+      "quote": "Our addition looks like it was always part of the house.",
+      "attribution": "A customer  ·  Addition (sample)",
+      "sample": true
+    }
+  ]
+}

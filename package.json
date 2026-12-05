@@ -1,0 +1,30 @@
+{
+  "name": "alder-and-ash-site",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Alder & Ash Remodeling (fictional) - NorthStar Digital Solutions portfolio demo P1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:qa": "node scripts/build-qa.mjs",
+    "preview": "astro preview",
+    "worker:dev": "astro build && wrangler dev",
+    "check:sync": "node scripts/check-brief-sync.mjs",
+    "qa:capture": "node scripts/capture-qa.mjs",
+    "qa:hero": "node scripts/capture-hero.mjs",
+    "qa:sections": "node scripts/capture-sections.mjs",
+    "check:animations": "node scripts/check-animations.mjs",
+    "qa:gallery": "node scripts/capture-gallery.mjs",
+    "qa:sellability": "node scripts/capture-sellability.mjs",
+    "qa:quote": "node scripts/capture-quote.mjs",
+    "qa:worker": "node --test-reporter=spec scripts/qa-worker.mjs",
+    "qa:notify": "node --test-reporter=spec scripts/qa-notify.mjs",
+    "qa:e2e": "node scripts/qa-e2e.mjs",
+    "qa:all": "node scripts/qa-all.mjs"
+  },
+  "devDependencies": {
+    "astro": "^7.4.13",
+    "wrangler": "^4.168.0"
+  }
+}

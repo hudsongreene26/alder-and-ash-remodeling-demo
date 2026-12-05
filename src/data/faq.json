@@ -1,0 +1,25 @@
+{
+  "_note": "FAQ demo copy (Figma 48:97 / 49:135). The first item renders open by default.",
+  "items": [
+    {
+      "question": "How much does a remodel cost?",
+      "answer": "Every project is different, so we give a written quote after a free visit. Photos in the quote form help us give a better first idea."
+    },
+    {
+      "question": "How long does a project take?",
+      "answer": "It depends on the size of the job. We give a schedule with your written quote and tell you early if anything changes."
+    },
+    {
+      "question": "Is the visit and quote free?",
+      "answer": "Yes. The visit and the written quote are free, with no obligation."
+    },
+    {
+      "question": "Can I see past work?",
+      "answer": "Yes, see Projects above. The photos on this demo site are samples."
+    },
+    {
+      "question": "Do I need to be home during the work?",
+      "answer": "Not every day. We agree on access with you before we start."
+    }
+  ]
+}

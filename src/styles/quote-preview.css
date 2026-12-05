@@ -1,0 +1,49 @@
+/* Demo email preview panel and the success card's demo line (Prompt 08; Figma 15:161 desktop, 61:515 phone,
+   14:556 / 15:812). Imported by src/scripts/quote-form.js, so it loads with the form module, never with the first
+   screen. Tokens only. The nodes are created by script, so these are plain (unscoped) class selectors. */
+
+/* Success card: one muted body/sm line under the summary box. */
+.quote__demo-note { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); }
+
+/* Panel: a cream band (frame fill color/bg/page) below the quote card. The negative bottom margin takes the place
+   of the section's bottom padding, so no sand strip is left under the band. */
+.qpreview { background: var(--color-bg-page); margin: 56px 0 -120px; padding: 40px 0; }
+.qpreview:focus { outline: none; }
+.qpreview:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -6px; }
+.qpreview__inner { display: flex; flex-direction: column; gap: 20px; }
+.qpreview__eyebrow, .qpreview__card-eyebrow {
+  margin: 0;
+  font: 700 var(--text-label-eyebrow) var(--font-body);
+  letter-spacing: var(--tracking-label-eyebrow);
+  color: var(--color-text-brass-small);
+}
+.qpreview__title { margin: 0; font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); color: var(--color-text-ink); }
+.qpreview__intro { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-muted); }
+
+.qpreview__cards { display: flex; flex-direction: column; gap: 24px; }
+.qpreview__card {
+  display: flex; flex-direction: column; gap: 16px;
+  min-width: 0;
+  padding: 24px 20px;
+  background: var(--color-bg-white);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;                /* long emails or words never push the page sideways */
+}
+.qpreview__headers { display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; }
+.qpreview__hdr { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); }
+.qpreview__hdr--subject { font: 500 var(--text-label-field) var(--font-body); color: var(--color-text-ink); }
+.qpreview__rule { height: 1px; background: var(--color-border-default); }
+.qpreview__line { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-ink); white-space: pre-wrap; }
+
+@media (min-width: 768px) {
+  .qpreview { margin: 96px 0 -96px; padding: 64px 0; }
+  .qpreview__inner { gap: 32px; }
+  .qpreview__title { font: 600 var(--text-display-md) var(--font-display); letter-spacing: var(--tracking-display-md); }
+  .qpreview__cards { gap: 32px; }
+  .qpreview__card { padding: 32px; }
+}
+@media (min-width: 1024px) {
+  .qpreview__cards { flex-direction: row; align-items: flex-start; }
+  .qpreview__card { flex: 1 1 0; }
+}

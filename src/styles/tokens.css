@@ -1,0 +1,53 @@
+/* P1 Alder & Ash Remodeling: design tokens.
+   Source of truth: Figma file TA1rc5Yx2pIgULDbn8ZgL0 (variables + text styles).
+   Generated 2026-11-25 from get_variable_defs on nodes 1:57, 1:78, 13:54, 13:65, 13:86, 14:333, 14:556, 15:195, 21:29 (border-field re-checked 2026-11-25).
+   Identical in value to design/exports/tokens.css. Do not edit by hand; change Figma, then re-export. */
+:root {
+  /* Color */
+  --color-bg-page: #F6F0E6;
+  --color-bg-sand: #E4D8C3;
+  --color-bg-walnut: #5A3A22;
+  --color-bg-white: #FFFFFF;
+  --color-bg-brass: #B8893A;          /* decorative on cream; large text only on walnut */
+  --color-bg-ink: #2B2118;
+  --color-bg-error-tint: #FBEAE7;
+  --color-bg-success-tint: #E6F1EA;
+  --color-text-ink: #2B2118;
+  --color-text-muted: #6B5B4B;
+  --color-text-on-walnut: #F6F0E6;
+  --color-text-brass-small: #7A5217;  /* use for small brass text on cream (6.08:1) */
+  --color-text-error: #B3352B;
+  --color-text-success: #2F6B4F;
+  --color-border-default: #D8CBB3;
+  --color-border-field: #8F7E66;      /* form field outline: 3.9:1 on white, 3.5:1 on cream (added 2026-11-25 after the scaffold contrast check) */
+  --color-border-strong: #5A3A22;
+  --color-border-error: #B3352B;
+  --color-status-warning: #B7791F;
+  --overlay-ink-rgb: 43 33 24;        /* hero overlay: rgb(var(--overlay-ink-rgb) / alpha) */
+
+  /* Spacing */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px; --space-10: 128px;
+
+  /* Radius */
+  --radius-button: 10px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+
+  /* Type families */
+  --font-display: "Fraunces", Georgia, serif;           /* SemiBold 600 */
+  --font-body: "DM Sans", system-ui, sans-serif;        /* Regular 400, Medium 500, Bold 700 */
+
+  /* Type scale: size / line-height / letter-spacing (use as: font: <weight> var(--text-...) var(--font-...)) */
+  --text-display-xl: 72px/76px; --tracking-display-xl: -0.02em;
+  --text-display-lg: 56px/60px; --tracking-display-lg: -0.02em;
+  --text-display-md: 40px/46px; --tracking-display-md: -0.015em;
+  --text-heading-sm: 28px/34px; --tracking-heading-sm: -0.01em;
+  --text-heading-xs: 22px/28px;
+  --text-body-lg: 18px/28px;
+  --text-body-md: 16px/25px;
+  --text-body-sm: 14px/21px;
+  --text-label-eyebrow: 12px/16px; --tracking-label-eyebrow: 0.1em; /* uppercase, Bold */
+  --text-label-button: 16px/20px;   /* Bold */
+  --text-label-field: 14px/18px;    /* Medium */
+}

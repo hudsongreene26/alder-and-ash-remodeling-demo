@@ -1,0 +1,76 @@
+{
+  "_note": "6 SAMPLE projects for the demo gallery (Prompt 04 table). Images are AI stand-ins; every area is shown with '(sample)'. No project uses the basement service, on purpose, so the Basement filter shows the empty state. Edit here; components read this file.",
+  "services": [
+    { "key": "kitchen", "label": "Kitchen" },
+    { "key": "bathroom", "label": "Bathroom" },
+    { "key": "addition", "label": "Addition" },
+    { "key": "basement", "label": "Basement" }
+  ],
+  "areas": [
+    { "key": "mankato", "label": "Mankato area" },
+    { "key": "saint-peter", "label": "Saint Peter area" },
+    { "key": "new-ulm", "label": "New Ulm area" }
+  ],
+  "projects": [
+    {
+      "id": "oak-brass-kitchen",
+      "service": "kitchen",
+      "serviceLabel": "Kitchen",
+      "title": "Oak and brass kitchen",
+      "area": "mankato",
+      "areaLabel": "Mankato area",
+      "image": "projectOakBrassKitchen",
+      "alt": "Sample image: oak and brass kitchen with island"
+    },
+    {
+      "id": "light-oak-galley-kitchen",
+      "service": "kitchen",
+      "serviceLabel": "Kitchen",
+      "title": "Light oak galley kitchen",
+      "area": "saint-peter",
+      "areaLabel": "Saint Peter area",
+      "image": "projectGalleyKitchen",
+      "alt": "Sample image: light oak galley kitchen"
+    },
+    {
+      "id": "walk-in-shower-floating-vanity",
+      "service": "bathroom",
+      "serviceLabel": "Bathroom",
+      "title": "Walk-in shower and floating vanity",
+      "area": "new-ulm",
+      "areaLabel": "New Ulm area",
+      "image": "projectBathroom",
+      "alt": "Sample image: tiled walk-in shower with oak floating vanity"
+    },
+    {
+      "id": "open-living-room-addition",
+      "service": "addition",
+      "serviceLabel": "Addition",
+      "title": "Open living room addition",
+      "area": "mankato",
+      "areaLabel": "Mankato area",
+      "image": "projectAddition",
+      "alt": "Sample image: living room addition with oak beams and glass doors"
+    },
+    {
+      "id": "freestanding-tub-oak-vanity",
+      "service": "bathroom",
+      "serviceLabel": "Bathroom",
+      "title": "Freestanding tub and oak vanity",
+      "area": "saint-peter",
+      "areaLabel": "Saint Peter area",
+      "image": "projectBathroomTub",
+      "alt": "Sample image: bathroom with freestanding tub and oak double vanity"
+    },
+    {
+      "id": "oak-clad-sunroom-addition",
+      "service": "addition",
+      "serviceLabel": "Addition",
+      "title": "Oak-clad sunroom addition",
+      "area": "new-ulm",
+      "areaLabel": "New Ulm area",
+      "image": "projectAdditionSunroom",
+      "alt": "Sample image: oak-clad sunroom addition with glass doors and stone patio"
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+---
+// Projects: the filterable sample gallery (Prompt 04).
+// Frames: filtered 15:195 / 15:860, empty 15:241 / 15:889, loading 15:299, card 13:87, chip 1:62.
+// Static data (src/data/projects.json); a small script does the filtering, URL state and lightbox.
+// Without JS: all six cards, count "6 sample projects", and no filter / clear / view controls (no dead controls).
+import GalleryCard from "../GalleryCard.astro";
+import Chip from "../Chip.astro";
+import Button from "../Button.astro";
+import BrassLine from "../BrassLine.astro";
+import { site } from "../../data/site.js";
+import data from "../../data/projects.json";
+
+const s = site.projectsSection;
+const total = data.projects.length;
+const fill = (t: string, shown: number) => t.replace("{shown}", String(shown)).replace("{total}", String(total));
+---
+<section id="projects" class="projects" aria-labelledby="projects-title" data-gallery
+  data-count-template={s.count} data-loading-text={s.loading} data-total={total}
+  data-empty-copy={JSON.stringify(s.empty)}>
+  <div class="container projects__inner">
+    <header class="projects__head">
+      <p class="projects__eyebrow">{s.eyebrow}</p>
+      <h2 class="projects__title" id="projects-title">{s.heading}</h2>
+      <div class="projects__countrow">
+        <p class="projects__count" data-count-region>
+          <span class="projects__count-nojs">{fill(s.countNoJs, total)}</span>
+          <span class="projects__count-js" data-count>{fill(s.count, total)}</span>
+        </p>
+        <button type="button" class="projects__clear" data-clear hidden>{s.clearFilters}</button>
+      </div>
+      <p class="projects__disclosure">{s.disclosure}</p>
+    </header>
+
+    <div class="projects__filters" data-filters>
+      <!-- aria-label (not aria-labelledby): the visible label is uppercased with CSS, and Chrome would expose
+           "SERVICE", which some screen readers spell out letter by letter. -->
+      <div class="projects__filter" role="group" aria-label={s.serviceGroupLabel}>
+        <span class="projects__filter-label" aria-hidden="true">{s.serviceGroupLabel}</span>
+        <Chip label={s.allServices} selected data-filter="service" data-value="all" />
+        {data.services.map((x) => <Chip label={x.label} data-filter="service" data-value={x.key} />)}
+      </div>
+      <div class="projects__filter" role="group" aria-label={s.areaGroupLabel}>
+        <span class="projects__filter-label" aria-hidden="true">{s.areaGroupLabel}</span>
+        <Chip label={s.allAreas} selected data-filter="area" data-value="all" />
+        {data.areas.map((x) => <Chip label={x.label} data-filter="area" data-value={x.key} />)}
+      </div>
+    </div>
+
+    <ul class="projects__grid" role="list" data-grid>
+      {data.projects.map((p) => (
+        <li class="projects__item" data-service={p.service} data-area={p.area} data-project={p.id}>
+          <GalleryCard
+            title={p.title}
+            serviceLabel={p.serviceLabel}
+            areaLabel={p.areaLabel}
+            image={p.image}
+            alt={p.alt}
+            projectId={p.id}
+          />
+        </li>
+      ))}
+    </ul>
+
+    <!-- Demo-only loading state (?demo=loading): static skeleton, no shimmer. -->
+    <ul class="projects__grid projects__skeleton" role="list" aria-hidden="true" data-skeleton hidden>
+      {[0, 1, 2].map(() => (
+        <li class="skel">
+          <span class="skel__photo"></span>
+          <span class="skel__line" style="width:120px"></span>
+          <span class="skel__line" style="width:220px"></span>
+          <span class="skel__line" style="width:90px"></span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="projects__empty" data-empty hidden>
+      <div class="projects__empty-line"><BrassLine /></div>
+      <h3 class="projects__empty-title" data-empty-title>{s.empty.basement.heading}</h3>
+      <p class="projects__empty-text" data-empty-text>{s.empty.basement.text}</p>
+      <div class="projects__empty-actions">
+        <Button variant="secondary" data-show-all>{s.empty.basement.showAll}</Button>
+        <Button href={s.askHref} data-empty-ask data-quote-service="basement">{s.empty.basement.ask}</Button>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="lightbox" aria-labelledby="lightbox-title" data-lightbox>
+    <div class="lightbox__inner">
+      <div class="lightbox__bar">
+        <p class="lightbox__tags"><span class="lightbox__service" data-lb-service></span><span class="lightbox__loc" data-lb-loc></span></p>
+        <button type="button" class="lightbox__close" data-lb-close>{s.lightbox.close}</button>
+      </div>
+      <img class="lightbox__img" data-lb-img alt="" width="1200" height="750" decoding="async" /><!-- width/height replaced with the photo's own on open -->
+      <h2 class="lightbox__title" id="lightbox-title" data-lb-title></h2>
+      <p class="lightbox__note">{s.lightbox.note}</p>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  type Group = "service" | "area";
+  const root = document.querySelector<HTMLElement>("[data-gallery]");
+  if (root) {
+    const total = Number(root.dataset.total);
+    const countTpl = root.dataset.countTemplate!;
+    const emptyCopy = JSON.parse(root.dataset.emptyCopy!);
+    const chips = [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+    const items = [...root.querySelectorAll<HTMLElement>("[data-project]")];
+    const countRegion = root.querySelector<HTMLElement>("[data-count-region]")!;
+    const countEl = root.querySelector<HTMLElement>("[data-count]")!;
+    const clearBtn = root.querySelector<HTMLButtonElement>("[data-clear]")!;
+    const grid = root.querySelector<HTMLElement>("[data-grid]")!;
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    const valid: Record<Group, string[]> = {
+      service: chips.filter((c) => c.dataset.filter === "service").map((c) => c.dataset.value!),
+      area: chips.filter((c) => c.dataset.filter === "area").map((c) => c.dataset.value!),
+    };
+    const state: Record<Group, string> = { service: "all", area: "all" };
+
+    // Read the query string; unknown values are ignored.
+    const params = new URLSearchParams(location.search);
+    for (const g of ["service", "area"] as Group[]) {
+      const v = params.get(g);
+      if (v && valid[g].includes(v) && v !== "all") state[g] = v;
+    }
+
+    const writeUrl = () => {
+      const p = new URLSearchParams(location.search);
+      for (const g of ["service", "area"] as Group[]) state[g] === "all" ? p.delete(g) : p.set(g, state[g]);
+      const q = p.toString();
+      history.replaceState(history.state, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
+    };
+
+    const render = () => {
+      let shown = 0;
+      for (const it of items) {
+        const match = (state.service === "all" || it.dataset.service === state.service)
+          && (state.area === "all" || it.dataset.area === state.area);
+        it.hidden = !match;
+        if (match) shown++;
+      }
+      for (const c of chips) c.setAttribute("aria-pressed", String(state[c.dataset.filter as Group] === c.dataset.value));
+      countEl.textContent = countTpl.replace("{shown}", String(shown)).replace("{total}", String(total));
+      clearBtn.hidden = state.service === "all" && state.area === "all";
+      grid.hidden = shown === 0;
+      empty.hidden = shown > 0;
+      if (shown === 0) {
+        const copy = state.service === "basement" && state.area === "all" ? emptyCopy.basement : emptyCopy.other;
+        root.querySelector("[data-empty-title]")!.textContent = copy.heading;
+        root.querySelector("[data-empty-text]")!.textContent = copy.text;
+        root.querySelector("[data-show-all]")!.textContent = copy.showAll;
+        const ask = root.querySelector<HTMLElement>("[data-empty-ask]")!;
+        ask.textContent = copy.ask;
+        // "Ask about a basement" pre-selects Basement in the quote form; "Ask about your project" selects nothing.
+        if (copy === emptyCopy.basement) ask.dataset.quoteService = "basement";
+        else delete ask.dataset.quoteService;
+      }
+    };
+
+    const focusAllServices = () => chips.find((c) => c.dataset.filter === "service" && c.dataset.value === "all")?.focus();
+    const reset = () => { state.service = "all"; state.area = "all"; render(); writeUrl(); focusAllServices(); };
+
+    for (const c of chips) {
+      c.addEventListener("click", () => {
+        if (c.disabled) return;
+        state[c.dataset.filter as Group] = c.dataset.value!;
+        render();
+        writeUrl();
+      });
+    }
+    clearBtn.addEventListener("click", reset);
+    root.querySelector("[data-show-all]")!.addEventListener("click", reset);
+
+    // Demo-only loading state for review: ?demo=loading
+    if (params.get("demo") === "loading") {
+      root.querySelector<HTMLElement>("[data-skeleton]")!.hidden = false;
+      grid.hidden = true;
+      empty.hidden = true;
+      countEl.textContent = root.dataset.loadingText!;
+      root.setAttribute("aria-busy", "true");
+      root.querySelector<HTMLElement>("[data-filters]")!.classList.add("is-loading");
+      for (const c of chips) c.disabled = true;
+    } else {
+      render();
+      // Tidy the address bar: drop unknown values (e.g. ?service=roof) so the URL always matches the view.
+      if (["service", "area"].some((g) => params.has(g) && params.get(g) !== state[g as Group])) writeUrl();
+    }
+    // Announce changes from now on, not the first render.
+    countRegion.setAttribute("aria-live", "polite");
+
+    // Lightbox: native <dialog> with showModal(); focus returns to the opener on close.
+    const dialog = root.querySelector<HTMLDialogElement>("[data-lightbox]")!;
+    const lbImg = dialog.querySelector<HTMLImageElement>("[data-lb-img]")!;
+    let opener: HTMLElement | null = null;
+    root.querySelectorAll<HTMLButtonElement>("[data-view-project]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = btn.closest("[data-project]")!;
+        const img = card.querySelector<HTMLImageElement>("img")!;
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.srcset = img.srcset;
+        lbImg.sizes = "(min-width: 1248px) 1200px, calc(100vw - 48px)";
+        lbImg.width = Number(img.getAttribute("width"));
+        lbImg.height = Number(img.getAttribute("height"));
+        lbImg.alt = img.alt;
+        dialog.querySelector("[data-lb-title]")!.textContent = card.querySelector(".gcard__title")!.textContent;
+        dialog.querySelector("[data-lb-service]")!.textContent = card.querySelector(".gcard__service")!.textContent;
+        dialog.querySelector("[data-lb-loc]")!.textContent =
+          "  ·  " + card.querySelector(".gcard__loc")!.textContent!.replace(/^[\s·]+/, "");
+        opener = btn;
+        dialog.showModal();
+        dialog.querySelector<HTMLButtonElement>("[data-lb-close]")!.focus();
+      });
+    });
+    dialog.querySelector("[data-lb-close]")!.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });   // backdrop click
+    dialog.addEventListener("close", () => { opener?.focus(); opener = null; });
+  }
+</script>
+
+<style>
+  .projects { padding-block: 56px; }
+  .projects__inner { display: flex; flex-direction: column; gap: 16px; }
+  .projects__head { display: flex; flex-direction: column; gap: 16px; }
+  .projects__eyebrow {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    color: var(--color-text-brass-small);
+  }
+  .projects__title { font: 600 var(--text-display-md) var(--font-display); letter-spacing: var(--tracking-display-md); }
+  .projects__countrow { display: flex; flex-direction: column; align-items: flex-start; }
+  .projects__count { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-muted); }
+  .projects__count-js { display: none; }
+  :global(.js) .projects__count-nojs { display: none; }
+  :global(.js) .projects__count-js { display: inline; }
+  .projects__clear {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-brass-small);
+    font: 500 var(--text-label-field) var(--font-body);
+    cursor: pointer;
+  }
+  .projects__clear:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .projects__disclosure { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); }
+
+  .projects__filters { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .projects__filters.is-loading { opacity: 0.5; }
+  /* The chips are disabled while loading; keep only the row's 50% (15:299), not Chip's own disabled fade too. */
+  .projects__filters.is-loading :global(.chip:disabled .chip__face) { opacity: 1; }
+  .projects__filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+  .projects__filter-label {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    width: 100%;                                /* phone: label on its own line, chips wrap below */
+  }
+  :global(.no-js) .projects__filters, :global(.no-js) .projects__clear { display: none; }
+
+  .projects__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px 24px;
+    margin: 8px 0 0;
+  }
+  .projects__grid[hidden] { display: none; }
+  .projects__item[hidden] { display: none; }
+
+  .skel { display: flex; flex-direction: column; gap: 10px; }
+  .skel__photo { display: block; aspect-ratio: 8 / 5; border-radius: var(--radius-card); background: var(--color-bg-sand); }
+  .skel__line { display: block; height: 14px; border-radius: 7px; background: var(--color-bg-sand); max-width: 100%; }
+
+  .projects__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+    padding: 40px 20px;
+    border-radius: var(--radius-card);
+    background: var(--color-bg-sand);
+    text-align: center;
+  }
+  .projects__empty[hidden] { display: none; }
+  .projects__empty-line { width: 240px; max-width: 100%; }
+  /* Phone (15:889): the heading box is 330px wide, 10px into the panel's 20px padding on each side. */
+  .projects__empty-title { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); margin-inline: -10px; }
+  .projects__empty-text { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-muted); max-width: 480px; }
+  .projects__empty-actions { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .projects__empty-actions :global(.btn) { width: 100%; min-height: 52px; padding: var(--space-4) var(--space-6); }
+
+  @media (min-width: 600px) {
+    .projects__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .projects__filter-label { width: auto; }
+  }
+  @media (min-width: 768px) {
+    .projects__countrow { flex-direction: row; justify-content: space-between; align-items: center; gap: 24px; }
+  }
+  @media (min-width: 1200px) {
+    .projects { padding-block: 96px; }
+    .projects__inner { gap: 32px; }
+    .projects__head { gap: 8px; }
+    .projects__title { margin-top: 4px; }
+    .projects__filters { margin-top: 0; }
+    .projects__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
+    .projects__empty { gap: 16px; padding: 64px; margin-top: 0; }
+    .projects__empty-title { margin-inline: 0; }
+    .projects__empty-line { width: 480px; }
+    .projects__empty-actions { flex-direction: row; justify-content: center; width: auto; }
+    .projects__empty-actions :global(.btn) { width: auto; min-height: 44px; padding: var(--space-3) var(--space-5); }
+  }
+
+  /* Lightbox */
+  .lightbox {
+    width: min(1200px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--color-bg-page);
+    color: var(--color-text-ink);
+  }
+  .lightbox::backdrop { background: rgb(var(--overlay-ink-rgb) / 0.8); }
+  .lightbox[open] { animation: lightbox-fade 160ms ease-out; }
+  .lightbox[open]::backdrop { animation: lightbox-fade 160ms ease-out; }
+  @keyframes lightbox-fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox[open], .lightbox[open]::backdrop { animation: none; }
+  }
+  :global(html:has(dialog[open])) { overflow: hidden; }
+  .lightbox__inner { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  .lightbox__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .lightbox__tags { white-space: pre; }
+  .lightbox__service {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-brass-small);
+  }
+  .lightbox__loc { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); }
+  .lightbox__close {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    background: var(--color-bg-white);
+    color: var(--color-text-ink);
+    font: 700 var(--text-label-button) var(--font-body);
+    cursor: pointer;
+  }
+  .lightbox__close:hover { background: var(--color-bg-sand); }
+  .lightbox__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 220px);
+    object-fit: contain;
+    border-radius: var(--radius-card);
+    background: var(--color-bg-sand);
+  }
+  .lightbox__title { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); }
+  .lightbox__note { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); }
+  @media (min-width: 768px) { .lightbox__inner { padding: 24px; } }
+</style>

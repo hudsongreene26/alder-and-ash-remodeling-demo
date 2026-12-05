@@ -1,0 +1,78 @@
+---
+// Checkbox: Figma Checkbox 13:41 (Unchecked / Checked / Error). Native input, custom box.
+interface Props {
+  id: string;
+  name?: string;
+  value?: string;
+  checked?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  error?: string;
+  /** Quote form: always render an (empty, hidden) error line for the script to fill. */
+  errorSlot?: boolean;
+  forceState?: "hover" | "focus";
+  class?: string;
+}
+const {
+  id, name = id, value = "yes", checked = false, required = false, disabled = false,
+  error, errorSlot = false, forceState, class: className,
+} = Astro.props;
+const errId = `${id}-err`;
+const describe = Boolean(error || errorSlot);
+---
+<div class:list={["checkbox", error && "checkbox--error", forceState && `is-${forceState}`, className]}>
+  <label class="checkbox__row" for={id}>
+    <input
+      class="checkbox__input visually-hidden"
+      type="checkbox"
+      id={id}
+      name={name}
+      value={value}
+      checked={checked}
+      required={required}
+      disabled={disabled}
+      aria-invalid={error ? "true" : undefined}
+      aria-describedby={describe ? errId : undefined}
+    />
+    <span class="checkbox__box" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width="14" height="14" focusable="false"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="checkbox__label"><slot /></span>
+  </label>
+  {describe && <p class="checkbox__err" id={errId} hidden={!error}>{error}</p>}
+</div>
+
+<style>
+  .checkbox { display: flex; flex-direction: column; gap: var(--space-1); max-width: 560px; }
+  /* 44px tap height without moving anything: padding grows the hit area, an equal negative margin keeps the layout. */
+  .checkbox__row { display: flex; gap: var(--space-3); align-items: flex-start; cursor: pointer; position: relative;
+    min-height: 44px; padding-block: 10px; margin-block: -10px; }
+  .checkbox__err[hidden] { display: none; }
+  .checkbox__box {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 6px;
+    background: var(--color-bg-white);
+    color: var(--color-text-on-walnut);
+    transition: background-color 150ms ease;
+  }
+  .checkbox__box svg { opacity: 0; }
+  .checkbox__label { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-ink); padding-top: 1px; }
+  .checkbox__row:hover .checkbox__box, .checkbox.is-hover .checkbox__box { background: var(--color-bg-sand); }
+  .checkbox__input:checked + .checkbox__box { background: var(--color-bg-walnut); }
+  .checkbox__input:checked + .checkbox__box svg { opacity: 1; }
+  .checkbox__input:focus-visible + .checkbox__box, .checkbox.is-focus .checkbox__box {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  /* Error (13:38): 2px red box, red label text, plus a message for everyone. */
+  .checkbox--error .checkbox__box { border: 2px solid var(--color-border-error); }
+  .checkbox--error .checkbox__label { color: var(--color-text-error); }
+  .checkbox__err { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-error); padding-left: 34px; }
+  .checkbox__input:disabled + .checkbox__box, .checkbox__input:disabled ~ .checkbox__label { opacity: 0.45; cursor: not-allowed; }
+</style>

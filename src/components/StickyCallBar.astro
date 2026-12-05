@@ -1,0 +1,53 @@
+---
+// StickyCallBar: phones only (29:226). "Call now" (primary) + "Free quote" (brass), fixed to the bottom.
+// Visibility (motion note 3:383: "appears once the hero buttons scroll out of view"):
+//  - Hidden by default in every mode. With JS off it never appears: the hero has the call button and the
+//    footer has the tel: link, and a bar that cannot track the hero would cover the hero's disclosure line.
+//  - With JS, an IntersectionObserver on [data-callbar-sentinel] (the hero buttons) shows the bar only once
+//    the buttons have scrolled out above the viewport, and hides it again when they come back. This works the
+//    same in the animated hero, with reduced motion and without animation-timeline support.
+//  - On a page without a sentinel (404), the bar shows as soon as JS runs.
+// The footer's phone bottom padding (120px) keeps its last line clear of the bar.
+import Button from "./Button.astro";
+import { site, sectionHref } from "../data/site.js";
+---
+<div class="callbar" data-callbar data-state="hidden">
+  <Button href={site.phone.href} block>Call now</Button>
+  <Button href={sectionHref(site.primaryCta.href, Astro.url.pathname)} variant="brass" block>Free quote</Button>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-callbar]");
+  const sentinel = document.querySelector("[data-callbar-sentinel]");
+  if (bar) {
+    if (!sentinel || !("IntersectionObserver" in window)) {
+      bar.dataset.state = "shown";
+    } else {
+      new IntersectionObserver(([entry]) => {
+        // Shown only when the hero buttons are fully out of view ABOVE the viewport (scrolled past).
+        const scrolledPast = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+        bar.dataset.state = scrolledPast ? "shown" : "hidden";
+      }).observe(sentinel);
+    }
+  }
+</script>
+
+<style>
+  .callbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    display: none;                               /* no JS: never shown */
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom));
+    background: var(--color-bg-white);
+    border-top: 1px solid var(--color-border-default);
+    transition: transform 200ms ease, visibility 200ms;
+  }
+  .callbar > :global(*) { flex: 1 1 0; min-width: 0; }
+  :global(.js) .callbar { display: flex; }
+  .callbar[data-state="hidden"] { transform: translateY(110%); visibility: hidden; }
+  @media (min-width: 768px) {
+    .callbar, :global(.js) .callbar { display: none; }
+  }
+</style>

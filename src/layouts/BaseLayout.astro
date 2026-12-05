@@ -1,0 +1,49 @@
+---
+// Shared layout: every page gets noindex, self-hosted fonts, skip link, header, footer and the phone call bar.
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import StickyCallBar from "../components/StickyCallBar.astro";
+import { site } from "../data/site.js";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Header sits over a dark photo hero (cream pill floats above it). Default true for Home. */
+  overlayHeader?: boolean;
+  /** Hide the chrome (for the developer scaffold-check page). */
+  chrome?: boolean;
+}
+
+const {
+  title = site.name,
+  description = `${site.name} is a fictional remodeling company used as a portfolio demo.`,
+  overlayHeader = true,
+  chrome = true,
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F6F0E6" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/dm-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.replace("no-js", "js");</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {chrome && <Header overlay={overlayHeader} />}
+    <main id="main">
+      <slot />
+    </main>
+    {chrome && <Footer />}
+    {chrome && <StickyCallBar />}
+  </body>
+</html>

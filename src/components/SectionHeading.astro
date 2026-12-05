@@ -1,0 +1,40 @@
+---
+// SectionHeading: eyebrow + heading (+ optional intro paragraph via slot).
+// tone="light" on cream: brass-small eyebrow (6.1:1). tone="dark" on walnut: cream eyebrow (21:204), cream heading.
+interface Props {
+  eyebrow: string;
+  heading: string;
+  level?: 1 | 2 | 3;
+  size?: "md" | "lg";
+  tone?: "light" | "dark";
+  id?: string;
+  class?: string;
+}
+const { eyebrow, heading, level = 2, size = "md", tone = "light", id, class: className } = Astro.props;
+const H = `h${level}`;
+---
+<header class:list={["shead", `shead--${tone}`, `shead--${size}`, className]}>
+  <p class="shead__eyebrow">{eyebrow}</p>
+  <H class="shead__heading" id={id}>{heading}</H>
+  {Astro.slots.has("default") && <div class="shead__intro"><slot /></div>}
+</header>
+
+<style>
+  .shead { display: flex; flex-direction: column; gap: var(--space-5); max-width: 760px; }
+  .shead__eyebrow {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-brass-small);
+  }
+  /* Phone: heading/sm 28/34. Tablet up: display/md 40/46 (or display/lg 56/60 for size lg). */
+  .shead__heading { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); color: var(--color-text-ink); }
+  .shead__intro { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-muted); max-width: 560px; }
+  @media (min-width: 768px) {
+    .shead__heading { font: 600 var(--text-display-md) var(--font-display); letter-spacing: var(--tracking-display-md); }
+    .shead--lg .shead__heading { font: 600 var(--text-display-lg) var(--font-display); letter-spacing: var(--tracking-display-lg); }
+  }
+  .shead--dark .shead__eyebrow,
+  .shead--dark .shead__heading,
+  .shead--dark .shead__intro { color: var(--color-text-on-walnut); }
+</style>

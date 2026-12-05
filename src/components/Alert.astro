@@ -1,0 +1,48 @@
+---
+// Alert: Figma Alert 13:54 (Error / Info / Success).
+// live: "polite" (role=status) or "assertive" (role=alert) when the alert is shown at runtime.
+interface Props {
+  type?: "error" | "info" | "success";
+  live?: "polite" | "assertive" | "off";
+  class?: string;
+  [key: string]: any;
+}
+const { type = "info", live = "off", class: className, ...rest } = Astro.props;
+const icons = { error: "!", info: "i", success: "✓" };
+const prefixes = { error: "Error:", info: "Note:", success: "Success:" };
+const role = live === "assertive" ? "alert" : live === "polite" ? "status" : undefined;
+---
+<div class:list={["alert", `alert--${type}`, className]} role={role} {...rest}>
+  <span class="alert__icon" aria-hidden="true">{icons[type]}</span>
+  <p class="alert__text"><span class="visually-hidden">{prefixes[type]} </span><slot /></p>
+</div>
+
+<style>
+  .alert {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid;
+    border-radius: var(--radius-button);
+    color: var(--color-text-ink);
+  }
+  .alert__icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    color: var(--color-bg-white);
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+  }
+  .alert__text { font: 400 var(--text-body-sm) var(--font-body); padding-top: 0.5px; }
+  .alert--error { background: var(--color-bg-error-tint); border-color: var(--color-border-error); }
+  .alert--error .alert__icon { background: var(--color-text-error); }
+  .alert--info { background: var(--color-bg-sand); border-color: var(--color-border-default); }
+  .alert--info .alert__icon { background: var(--color-text-ink); }
+  .alert--success { background: var(--color-bg-success-tint); border-color: var(--color-text-success); }
+  .alert--success .alert__icon { background: var(--color-text-success); }
+</style>

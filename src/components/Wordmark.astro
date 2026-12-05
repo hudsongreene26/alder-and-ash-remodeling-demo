@@ -1,0 +1,26 @@
+---
+// Wordmark: "Alder & Ash" (Fraunces) + "REMODELING" (eyebrow). 21:314 / 29:235 / 21:296.
+// tone "light": ink + brass-small tag (nav pill). tone "dark": all cream (footer).
+import { site } from "../data/site.js";
+interface Props { tone?: "light" | "dark"; class?: string }
+const { tone = "light", class: className } = Astro.props;
+---
+<span class:list={["wordmark", `wordmark--${tone}`, className]}>
+  <span class="wordmark__name">{site.wordmark.name}</span>
+  <span class="wordmark__tag">{site.wordmark.tag}</span>
+</span>
+
+<style>
+  .wordmark { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .wordmark__name { font: 600 var(--text-heading-xs) var(--font-display); color: var(--color-text-ink); }
+  .wordmark__tag {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+    color: var(--color-text-brass-small);
+  }
+  .wordmark--dark .wordmark__name, .wordmark--dark .wordmark__tag { color: var(--color-text-on-walnut); }
+  @media (min-width: 1080px) {
+    .wordmark { gap: var(--space-2); }
+    .wordmark__name { font: 600 var(--text-heading-sm) var(--font-display); letter-spacing: var(--tracking-heading-sm); }
+  }
+</style>

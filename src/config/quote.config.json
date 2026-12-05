@@ -1,0 +1,58 @@
+{
+  "_note": "Quote form options and limits. Shared by the browser form (Prompt 06) and the Worker (Prompt 07). Plain JSON only.",
+  "services": [
+    { "key": "kitchen", "label": "Kitchen" },
+    { "key": "bathroom", "label": "Bathroom" },
+    { "key": "addition", "label": "Addition" },
+    { "key": "basement", "label": "Basement" },
+    { "key": "other", "label": "Other" }
+  ],
+  "budgets": [
+    { "key": "under-10k", "label": "Under $10k" },
+    { "key": "10-25k", "label": "$10k to $25k" },
+    { "key": "25-50k", "label": "$25k to $50k" },
+    { "key": "50k-plus", "label": "$50k+" },
+    { "key": "not-sure", "label": "Not sure" }
+  ],
+  "timings": [
+    { "key": "asap", "label": "As soon as possible", "summary": "start as soon as possible" },
+    { "key": "1-3-months", "label": "In 1 to 3 months", "summary": "start in 1 to 3 months" },
+    { "key": "just-planning", "label": "Just planning", "summary": "just planning" }
+  ],
+  "contactMethods": [
+    { "key": "email", "label": "Email" },
+    { "key": "phone", "label": "Phone call" },
+    { "key": "text", "label": "Text message" }
+  ],
+  "defaultContactMethod": "email",
+  "maxPhotos": 5,
+  "maxPhotoBytes": 8388608,
+  "photoTypes": ["image/jpeg", "image/png", "image/webp"],
+  "photoExtensions": [".jpg", ".jpeg", ".png", ".webp"],
+  "detailsMin": 10,
+  "detailsMax": 2000,
+  "nameMax": 100,
+  "emailMax": 254,
+  "phoneMax": 30,
+  "phoneMinDigits": 10,
+  "phoneMaxDigits": 15,
+  "maxServices": 5,
+  "maxBodyBytes": 44040192,
+  "submitTimeoutMs": 15000,
+  "messages": {
+    "services": "Choose at least one so we know what to plan for.",
+    "details": "Please add a few words about what you are planning.",
+    "detailsLong": "Please keep this under 2000 characters.",
+    "option": "Choose one of the options.",
+    "photoType": "Wrong file type. Please use JPG or PNG.",
+    "photoSize": "Too large. Photos must be under 8 MB.",
+    "photoCount": "You can add up to 5 photos.",
+    "name": "Please add your name.",
+    "nameLong": "Please keep your name under 100 characters.",
+    "email": "Enter a valid email, like name@example.com.",
+    "phoneShort": "That phone number looks short. Include the area code.",
+    "phoneLong": "That phone number looks too long. Check the digits.",
+    "phoneNeeded": "Add a phone number so we can reach you that way.",
+    "consent": "Please agree so we can reply to you."
+  }
+}

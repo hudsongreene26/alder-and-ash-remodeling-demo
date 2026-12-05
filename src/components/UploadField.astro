@@ -1,0 +1,133 @@
+---
+// UploadField: Figma Upload 13:86 (Empty / Filled / Error). Native file input inside the drop zone.
+// Static use (showcase): pass `files` to render the Filled / Error states.
+// Runtime use (quote form, Prompt 06): `runtime` renders an empty file list plus the drop zone; the quote
+// script fills the list, toggles the state classes and keeps the drop zone under the list until the
+// photo limit is reached. Limits and accepted types come from src/config/quote.config.json.
+import quoteConfig from "../config/quote.config.json";
+import { quote } from "../data/quote.js";
+
+interface FileRow { name: string; meta?: string; error?: string }
+interface Props {
+  id: string;
+  name?: string;
+  label?: string;
+  hint?: string;
+  /** Filled / error rows to show (showcase). */
+  files?: FileRow[];
+  /** Quote form: render list + drop zone for the script to drive. */
+  runtime?: boolean;
+  disabled?: boolean;
+  forceState?: "hover" | "focus";
+  class?: string;
+}
+const {
+  id, name = id, label = quote.photos.label, hint = quote.photos.hint, files = [], runtime = false,
+  disabled = false, forceState, class: className,
+} = Astro.props;
+const state = files.length === 0 ? "empty" : files.some((f) => f.error) ? "error" : "filled";
+const showDrop = runtime || state === "empty";
+const hintId = `${id}-hint`;
+// MIME types only: on iPhones this makes the picker convert HEIC photos to JPEG.
+const accept = quoteConfig.photoTypes.join(",");
+---
+<div class:list={["upload", `upload--${state}`, forceState && `is-${forceState}`, className]} data-upload>
+  <p class="upload__label" id={`${id}-label`}>{label}</p>
+  <ul class="upload__files" role="list" data-upload-list>
+    {files.map((f, i) => (
+      <li class="upload__row">
+        <span class="upload__thumb" aria-hidden="true"></span>
+        <span class="upload__text">
+          <span class="upload__name">{f.name}</span>
+          {f.error
+            ? <span class="upload__meta upload__meta--error" id={`${id}-err-${i}`}>{f.error}</span>
+            : <span class="upload__meta">{f.meta}</span>}
+        </span>
+        <button type="button" class="upload__remove" aria-label={`${quote.photos.remove} ${f.name}`}>{quote.photos.remove}</button>
+      </li>
+    ))}
+  </ul>
+  {showDrop && (
+    <label class="upload__drop" for={id} data-upload-drop>
+      <input
+        class="upload__input visually-hidden"
+        type="file"
+        id={id}
+        name={name}
+        accept={accept}
+        multiple
+        disabled={disabled}
+        aria-labelledby={`${id}-label ${id}-cta`}
+        aria-describedby={hintId}
+        data-upload-input
+      />
+      <span class="upload__cta" id={`${id}-cta`}>{quote.photos.cta}</span>
+      <span class="upload__hint" id={hintId}>{hint}</span>
+    </label>
+  )}
+</div>
+
+<style>
+  .upload {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 560px;
+    padding: var(--space-4) var(--space-5);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-bg-white);
+  }
+  /* Empty: dashed card, the whole card is the click target (the label's ::after covers it). */
+  .upload--empty { border-style: dashed; position: relative; }
+  .upload--error { border-color: var(--color-border-error); }
+  .upload__label { font: 500 var(--text-label-field) var(--font-body); color: var(--color-text-ink); }
+
+  .upload__drop { display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
+  .upload--empty .upload__drop::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  /* With files listed (runtime): the drop zone becomes its own dashed box under the list. */
+  .upload:not(.upload--empty) .upload__drop {
+    position: relative;
+    gap: 4px;
+    padding: var(--space-3) var(--space-4);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-button);
+  }
+  .upload:not(.upload--empty) .upload__drop:hover { background: var(--color-bg-page); }
+  .upload:not(.upload--empty) .upload__drop:focus-within {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  .upload__drop[hidden] { display: none; }
+  .upload__cta { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-ink); }
+  .upload__hint { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); }
+  .upload--empty:hover, .upload.is-hover, .upload.is-dragover { background: var(--color-bg-page); }
+  .upload--empty:focus-within, .upload.is-focus {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .upload__files { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; }
+  .upload__files:empty { display: none; }
+  /* Row styles are :global under .upload because the quote script creates rows at runtime
+     (they do not carry Astro's scoped-style attribute). */
+  .upload :global(.upload__row) { display: flex; gap: var(--space-3); align-items: center; }
+  .upload :global(.upload__thumb) { flex: none; width: 48px; height: 48px; border-radius: var(--radius-button); background: var(--color-bg-sand); }
+  .upload :global(.upload__text) { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .upload :global(.upload__name) { font: 400 var(--text-body-md) var(--font-body); color: var(--color-text-ink); overflow-wrap: anywhere; }
+  .upload :global(.upload__meta) { font: 400 var(--text-body-sm) var(--font-body); color: var(--color-text-muted); white-space: pre-wrap; }
+  .upload :global(.upload__meta--error) { color: var(--color-text-error); }
+  .upload :global(.upload__remove) {
+    flex: none;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-button);
+    background: none;
+    color: var(--color-text-brass-small);
+    font: 500 var(--text-label-field) var(--font-body);
+  }
+  .upload :global(.upload__remove:hover) { text-decoration: underline; }
+  .upload__input:disabled ~ * { opacity: 0.45; }
+</style>

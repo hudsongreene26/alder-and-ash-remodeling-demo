@@ -1,0 +1,358 @@
+---
+// Developer page (noindex): tokens, type scale, every component in every state, BrassLine variants.
+// Not a customer page. Hover/focus are forced with .is-hover / .is-focus so they show in screenshots.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import Chip from "../components/Chip.astro";
+import Field from "../components/Field.astro";
+import Textarea from "../components/Textarea.astro";
+import Checkbox from "../components/Checkbox.astro";
+import Alert from "../components/Alert.astro";
+import UploadField from "../components/UploadField.astro";
+import GalleryCard from "../components/GalleryCard.astro";
+import ServiceRow from "../components/ServiceRow.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import DemoBanner from "../components/DemoBanner.astro";
+import Photo from "../components/Photo.astro";
+import BrassLine from "../components/BrassLine.astro";
+import Wordmark from "../components/Wordmark.astro";
+import { site } from "../data/site.js";
+import projectsData from "../data/projects.json";
+import { C, pairs, evaluate, hoverBrass } from "../lib/contrast.js";
+
+const colors = [
+  ["--color-bg-page", C.page], ["--color-bg-sand", C.sand], ["--color-bg-walnut", C.walnut],
+  ["--color-bg-white", C.white], ["--color-bg-brass", C.brass], ["--color-bg-ink", C.ink],
+  ["--color-bg-error-tint", C.errorTint], ["--color-bg-success-tint", C.successTint],
+  ["--color-text-ink", C.ink], ["--color-text-muted", C.muted], ["--color-text-on-walnut", C.onWalnut],
+  ["--color-text-brass-small", C.brassSmall], ["--color-text-error", C.error], ["--color-text-success", C.success],
+  ["--color-border-default", C.borderDefault], ["--color-border-field", C.borderField], ["--color-border-strong", C.borderStrong],
+  ["--color-border-error", C.error], ["--color-status-warning", C.warning],
+  ["--hover-brass (derived)", hoverBrass],
+];
+const rows = pairs.map(evaluate);
+const types = [
+  ["display/xl", "t-display-xl", "Fraunces 600 72/76 -2%"],
+  ["display/lg", "t-display-lg", "Fraunces 600 56/60 -2%"],
+  ["display/md", "t-display-md", "Fraunces 600 40/46 -1.5%"],
+  ["heading/sm", "t-heading-sm", "Fraunces 600 28/34 -1%"],
+  ["heading/xs", "t-heading-xs", "Fraunces 600 22/28"],
+  ["body/lg", "t-body-lg", "DM Sans 400 18/28"],
+  ["body/md", "t-body-md", "DM Sans 400 16/25"],
+  ["body/sm", "t-body-sm", "DM Sans 400 14/21"],
+  ["label/eyebrow", "t-eyebrow", "DM Sans 700 12/16 +10% upper"],
+  ["label/button", "t-label-button", "DM Sans 700 16/20"],
+  ["label/field", "t-label-field", "DM Sans 500 14/18"],
+];
+const states = [
+  { label: "Default", props: {} },
+  { label: "Hover", props: { forceState: "hover" } },
+  { label: "Focus-visible", props: { forceState: "focus" } },
+  { label: "Disabled", props: { disabled: true } },
+];
+const variants = ["primary", "secondary", "brass"];
+const [p1, p2] = projectsData.projects;
+const spaces = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+---
+<BaseLayout title="Scaffold check | Alder & Ash (demo)" chrome={false}>
+  <div class="sc container">
+    <header class="sc__head">
+      <Wordmark />
+      <h1 class="t-display-md">Scaffold check</h1>
+      <p class="t-body-md sc__muted">Developer page (noindex). Tokens from Figma file TA1rc5Yx2pIgULDbn8ZgL0; components match the Components page (1:44). Hover and focus states are forced for review.</p>
+    </header>
+
+    <section class="sc__block" aria-labelledby="h-colors">
+      <h2 id="h-colors" class="t-heading-sm">Color tokens</h2>
+      <ul class="swatches" role="list">
+        {colors.map(([name, hex]) => (
+          <li class="swatch">
+            <span class="swatch__chip" style={`background:${hex}`}></span>
+            <code>{name}</code>
+            <span class="t-body-sm sc__muted">{hex}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-contrast">
+      <h2 id="h-contrast" class="t-heading-sm">Contrast (pairs the components use)</h2>
+      <div class="tablewrap">
+        <table class="ctable">
+          <thead><tr><th>Sample</th><th>Pair</th><th>Used for</th><th>Ratio</th><th>Needs</th><th>Result</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td><span class="csample" style={`color:${r.fgHex};background:${r.bgHex}`}>Aa</span></td>
+                <td><code>{r.fg}</code> on <code>{r.bg}</code></td>
+                <td>{r.where}</td>
+                <td><strong>{r.ratio.toFixed(2)}:1</strong></td>
+                <td>{r.need ? `${r.need}:1 (${r.kind})` : "decorative"}</td>
+                <td class={r.pass ? "ok" : "bad"}>{r.need === 0 ? "n/a" : r.pass ? "Pass" : "FLAG"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-type">
+      <h2 id="h-type" class="t-heading-sm">Type scale</h2>
+      <ul class="types" role="list">
+        {types.map(([name, cls, spec]) => (
+          <li class="type">
+            <span class="t-body-sm sc__muted type__meta"><code>{name}</code> {spec}</span>
+            <span class={cls}>Measure twice. Build once.</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-space">
+      <h2 id="h-space" class="t-heading-sm">Spacing and radius</h2>
+      <ul class="spaces" role="list">
+        {spaces.map((n) => (
+          <li><span class="space__bar" style={`width:var(--space-${n})`}></span><code>--space-{n}</code></li>
+        ))}
+      </ul>
+      <div class="radii">
+        <span class="radius" style="border-radius:var(--radius-button)">10 button</span>
+        <span class="radius" style="border-radius:var(--radius-card)">14 card</span>
+        <span class="radius" style="border-radius:var(--radius-pill)">999 pill</span>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-buttons">
+      <h2 id="h-buttons" class="t-heading-sm">Button (1:57 + ghost-on-dark)</h2>
+      {["default", "large"].map((size) => (
+        <div class="grid-states">
+          <span class="t-eyebrow sc__label">Size: {size}</span>
+          {states.map((s) => <span class="t-body-sm sc__muted">{s.label}</span>)}
+          {variants.map((v) => (
+            <>
+              <span class="t-body-sm"><code>{v}</code></span>
+              {states.map((s) => <div><Button variant={v} size={size} {...s.props}>Get a free quote</Button></div>)}
+            </>
+          ))}
+        </div>
+      ))}
+      <div class="darkpanel on-dark">
+        <Photo name="heroAfterKitchen" sizes="100vw" class="darkpanel__photo" />
+        <div class="darkpanel__scrim"></div>
+        <div class="grid-states grid-states--dark">
+          <span class="t-eyebrow sc__label">ghost-on-dark</span>
+          {states.map((s) => <span class="t-body-sm">{s.label}</span>)}
+          {["default", "large"].map((size) => (
+            <>
+              <span class="t-body-sm"><code>{size}</code></span>
+              {states.map((s) => <div><Button variant="ghost-on-dark" size={size} {...s.props}>Call {site.phone.display}</Button></div>)}
+            </>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-chips">
+      <h2 id="h-chips" class="t-heading-sm">Chip (1:62)</h2>
+      <div class="grid-states">
+        <span class="t-eyebrow sc__label">Chip</span>
+        {states.map((s) => <span class="t-body-sm sc__muted">{s.label}</span>)}
+        <span class="t-body-sm">Unselected</span>
+        {states.map((s) => <div><Chip label="Kitchen" {...s.props} /></div>)}
+        <span class="t-body-sm">Selected</span>
+        {states.map((s) => <div><Chip label="Kitchen" selected {...s.props} /></div>)}
+      </div>
+      <div class="row-stack">
+        <fieldset class="chipset">
+          <legend class="t-label-field">Filter (toggle buttons, aria-pressed)</legend>
+          <div class="chips">
+            <Chip label="All" /><Chip label="Kitchen" selected /><Chip label="Bathroom" /><Chip label="Addition" /><Chip label="Basement" />
+          </div>
+        </fieldset>
+        <fieldset class="chipset" aria-describedby="chips-err">
+          <legend class="t-label-field">Form choice, error (checkboxes; 14:30)</legend>
+          <div class="chips">
+            {["Kitchen", "Bathroom", "Addition", "Basement", "Other"].map((l) => <Chip as="checkbox" name="svc-demo" label={l} invalid />)}
+          </div>
+          <p id="chips-err" class="t-body-sm err">Choose at least one so we know what to plan for.</p>
+        </fieldset>
+        <fieldset class="chipset">
+          <legend class="t-label-field">Form choice (radios; 14:85 budget)</legend>
+          <div class="chips">
+            {["Under $10k", "$10k to $25k", "$25k to $50k", "$50k+", "Not sure"].map((l) => <Chip as="radio" name="budget-demo" label={l} selected={l === "$25k to $50k"} />)}
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-fields">
+      <h2 id="h-fields" class="t-heading-sm">Field (1:78) and Textarea (13:65)</h2>
+      <div class="cols">
+        <Field id="f1" label="Your name" placeholder="Jordan Lee" hint="We only use this to reply to your request." autocomplete="name" />
+        <Field id="f2" label="Your name (hover)" placeholder="Jordan Lee" hint="We only use this to reply to your request." forceState="hover" />
+        <Field id="f3" label="Your name (focus)" placeholder="Jordan Lee" hint="We only use this to reply to your request." forceState="focus" />
+        <Field id="f4" label="Your name" value="" placeholder="Jordan Lee" error="Please enter your name." />
+        <Field id="f5" label="Your name (disabled)" value="Jordan Lee" disabled />
+        <Field id="f6" label="Email" type="email" value="jordan@" autocomplete="email" inputmode="email" error="Enter a valid email, like name@example.com." />
+        <Textarea id="t1" label="Tell us about the project" placeholder="Example: new cabinets and counters, move the sink under the window." hint="A few sentences is plenty." />
+        <Textarea id="t2" label="Tell us about the project" placeholder="Example: new cabinets and counters, move the sink under the window." error="Please add a few words about what you are planning." />
+        <Textarea id="t3" label="Tell us about the project (focus)" placeholder="Example: new cabinets and counters, move the sink under the window." hint="A few sentences is plenty." forceState="focus" />
+        <Textarea id="t4" label="Tell us about the project (disabled)" value="New cabinets and counters, and move the sink under the window." disabled />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-check">
+      <h2 id="h-check" class="t-heading-sm">Checkbox (13:41)</h2>
+      <div class="row-stack">
+        <Checkbox id="c1">I agree to be contacted about this request. See the privacy notice.</Checkbox>
+        <Checkbox id="c2" checked>I agree to be contacted about this request. See the privacy notice.</Checkbox>
+        <Checkbox id="c3" forceState="hover">Hover: I agree to be contacted about this request.</Checkbox>
+        <Checkbox id="c4" forceState="focus">Focus: I agree to be contacted about this request.</Checkbox>
+        <Checkbox id="c5" error="Please agree so we can reply to you.">I agree to be contacted about this request. See the privacy notice.</Checkbox>
+        <Checkbox id="c6" disabled>Disabled: I agree to be contacted about this request.</Checkbox>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-alert">
+      <h2 id="h-alert" class="t-heading-sm">Alert (13:54) and DemoBanner</h2>
+      <div class="row-stack narrow">
+        <Alert type="error">Something went wrong. Your answers are still here. Try again or call (507) 555-0142.</Alert>
+        <Alert type="info">Demo mode: nothing is sent to a real business.</Alert>
+        <Alert type="success">Request received.</Alert>
+        <span class="t-eyebrow sc__label">DemoBanner component</span>
+        <DemoBanner />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-upload">
+      <h2 id="h-upload" class="t-heading-sm">UploadField (13:86)</h2>
+      <div class="cols">
+        <UploadField id="u1" />
+        <UploadField id="u2" forceState="hover" label="Photos (optional), hover" />
+        <UploadField id="u3" forceState="focus" label="Photos (optional), focus" />
+        <UploadField id="u4" files={[{ name: "kitchen-before.jpg", meta: "1.8 MB  ·  Uploaded" }]} />
+        <UploadField id="u5" files={[{ name: "kitchen-wide-shot.heic", error: "Wrong file type. Please use JPG or PNG." }]} />
+        <UploadField id="u6" disabled label="Photos (optional), disabled" />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-gallery">
+      <h2 id="h-gallery" class="t-heading-sm">GalleryCard (13:87) and Photo</h2>
+      <div class="cards">
+        <GalleryCard title={p1.title} serviceLabel={p1.serviceLabel} areaLabel={p1.areaLabel} image={p1.image} alt={p1.alt} />
+        <GalleryCard title={p2.title} serviceLabel={p2.serviceLabel} areaLabel={p2.areaLabel} image={p2.image} alt={p2.alt} forceState="hover" />
+        <GalleryCard title={p1.title} serviceLabel={p1.serviceLabel} areaLabel={p1.areaLabel} image={p1.image} alt={p1.alt} />
+      </div>
+      <p class="t-body-sm sc__muted">Card 1: default. Card 2: hover (lift + shadow). Card 3: default. The "View project" button and its lightbox live in the Home gallery (they need its script), so they are not shown here.</p>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-rows">
+      <h2 id="h-rows" class="t-heading-sm">ServiceRow and SectionHeading</h2>
+      <SectionHeading eyebrow="What we do" heading="Four ways we improve your home">
+        Every project starts with a free visit and a written quote. No pressure, no surprises.
+      </SectionHeading>
+      <div class="rows">
+        <ServiceRow number="01" name="Kitchen remodels" descriptionLong="Layouts, cabinets, counters and lighting, planned with you." href="#quote-demo" />
+        <ServiceRow number="02" name="Bathroom remodels" descriptionLong="Tile, vanities, showers and accessibility updates done cleanly." href="#quote-demo" forceState="hover" />
+        <ServiceRow number="03" name="Home additions" descriptionLong="More room for the way you live, built to match your home." href="#quote-demo" forceState="focus" />
+        <ServiceRow number="04" name="Basement finishing" descriptionLong="Turn unused space into a family room, office or guest suite." />
+      </div>
+      <p class="t-body-sm sc__muted">Rows 1 to 3 are links (default, hover, focus). Row 4 has no link.</p>
+      <div class="walnut on-dark">
+        <BrassLine />
+        <SectionHeading eyebrow="How a project runs" heading="Measure twice. Build once." tone="dark" size="lg" />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-brass" id="quote-demo">
+      <h2 id="h-brass" class="t-heading-sm">BrassLine</h2>
+      <div class="row-stack">
+        <span class="t-eyebrow sc__label">Static divider on cream</span>
+        <BrassLine />
+        <div class="formcard">
+          <span class="t-eyebrow sc__label">Progress in form card: step 1, 2, 3 of 3, and 0</span>
+          <p class="t-eyebrow brass-text">Step 1 of 3</p>
+          <BrassLine variant="progress" value={1 / 3} ariaLabel="Quote form progress" />
+          <p class="t-eyebrow brass-text">Step 2 of 3</p>
+          <BrassLine variant="progress" value={2 / 3} />
+          <p class="t-eyebrow brass-text">Step 3 of 3</p>
+          <BrassLine variant="progress" value={1} />
+          <p class="t-eyebrow brass-text">Empty</p>
+          <BrassLine variant="progress" value={0} />
+        </div>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-chrome">
+      <h2 id="h-chrome" class="t-heading-sm">Header, Footer, StickyCallBar</h2>
+      <p class="t-body-md sc__muted">These render in the shared layout. See <a href="/">the home page</a> at 390 (menu button and call bar), 768 and 1440 (full pill nav, no call bar).</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .sc { display: flex; flex-direction: column; gap: var(--space-8); padding-block: var(--space-7) var(--space-9); }
+  .sc__head { display: flex; flex-direction: column; gap: var(--space-4); }
+  .sc__block { display: flex; flex-direction: column; gap: var(--space-5); }
+  .sc__muted { color: var(--color-text-muted); }
+  .sc__label { color: var(--color-text-brass-small); }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4); margin: 0; }
+  .swatch { display: flex; flex-direction: column; gap: var(--space-1); }
+  .swatch code { overflow-wrap: anywhere; }
+  .swatch__chip { height: 56px; border-radius: var(--radius-button); border: 1px solid var(--color-border-default); }
+
+  .tablewrap { overflow-x: auto; }
+  .ctable { width: 100%; border-collapse: collapse; font: 400 var(--text-body-sm) var(--font-body); min-width: 680px; }
+  .ctable th, .ctable td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border-default); vertical-align: middle; }
+  .ctable th { font-weight: 700; }
+  .csample { display: inline-block; padding: 2px 10px; border-radius: 6px; border: 1px solid var(--color-border-default); font-weight: 700; }
+  .ok { color: var(--color-text-success); font-weight: 700; }
+  .bad { color: var(--color-text-error); font-weight: 700; }
+
+  .types { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; }
+  .type { display: flex; flex-direction: column; gap: var(--space-1); padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-border-default); overflow-wrap: anywhere; }
+
+  .spaces { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+  .spaces li { display: flex; align-items: center; gap: var(--space-3); }
+  .space__bar { display: inline-block; height: 12px; background: var(--color-bg-brass); }
+  .radii { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+  .radius { display: inline-flex; align-items: center; justify-content: center; width: 110px; height: 64px; background: var(--color-bg-sand); font: 400 var(--text-body-sm) var(--font-body); }
+
+  .grid-states { display: grid; grid-template-columns: 90px repeat(4, minmax(0, 1fr)); gap: var(--space-4); align-items: center; padding: 4px; }
+  .grid-states > div { min-width: 0; }
+  @media (max-width: 1079px) {
+    .grid-states { grid-template-columns: 1fr 1fr; }
+    .grid-states > .sc__label { grid-column: 1 / -1; }
+    .grid-states > span.t-body-sm.sc__muted { display: none; }
+    .grid-states--dark > span.t-body-sm:not(:has(code)) { display: none; }
+    .grid-states > span.t-body-sm:has(code) { grid-column: 1 / -1; }
+  }
+  /* Phones: one state per row. Large buttons are 193px wide (labels never wrap, as in Figma),
+     which overflowed the 2-column cells by 6px at 390. */
+  @media (max-width: 599px) {
+    .grid-states { grid-template-columns: 1fr; }
+    .darkpanel { padding: var(--space-5); }
+  }
+  .darkpanel { position: relative; padding: var(--space-6); border-radius: var(--radius-card); overflow: hidden; color: var(--color-text-on-walnut); }
+  .darkpanel :global(.darkpanel__photo) { position: absolute; inset: 0; }
+  .darkpanel__scrim { position: absolute; inset: 0; background: rgb(var(--overlay-ink-rgb) / 0.62); }
+  .grid-states--dark { position: relative; }
+  .grid-states--dark .sc__label { color: var(--color-text-on-walnut); }
+
+  .row-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+  .narrow { max-width: 520px; }
+  .chipset { display: flex; flex-direction: column; gap: var(--space-3); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .err { color: var(--color-text-error); }
+
+  .cols { display: grid; grid-template-columns: 1fr; gap: var(--space-6); }
+  @media (min-width: 768px) { .cols { grid-template-columns: 1fr 1fr; } }
+  .cards { display: grid; grid-template-columns: 1fr; gap: var(--space-5); }
+  @media (min-width: 768px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+  .rows { border-top: 1px solid var(--color-border-default); }
+  .walnut { display: flex; flex-direction: column; gap: var(--space-7); padding: var(--space-8) var(--space-6); background: var(--color-bg-walnut); border-radius: var(--radius-card); }
+  .formcard { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); background: var(--color-bg-white); border-radius: var(--radius-card); max-width: 560px; }
+  .brass-text { color: var(--color-text-brass-small); }
+</style>

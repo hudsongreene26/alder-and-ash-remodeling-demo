@@ -1,0 +1,91 @@
+---
+// Process band (Figma desktop 21:151, phone 29:124): full-bleed walnut, brass measuring line, four steps.
+// Phone layout below 1200px. Motion (3:383): the line draws in (BrassLine draw) and the steps reveal in
+// sequence (translateY 16px -> 0, opacity 0 -> 1, staggered animation-range offsets on a view timeline).
+// Fallback (JS off, reduced motion, no animation-timeline): everything visible and static.
+import BrassLine from "../BrassLine.astro";
+import { site } from "../../data/site.js";
+const p = site.processSection;
+---
+<section id="process" class="process on-dark" aria-labelledby="process-title">
+  <div class="container process__inner">
+    <BrassLine draw />
+    <p class="process__eyebrow">{p.eyebrow}</p>
+    <h2 class="process__title" id="process-title">{p.heading}</h2>
+    <ol class="process__steps" role="list">
+      {p.steps.map((step, i) => (
+        <li class="process__step" style={`--i: ${i}`}>
+          <span class="process__num" aria-hidden="true">{step.number}</span>
+          <span class="process__text">
+            <span class="process__step-title">{step.title}</span>
+            <span class="process__desc process__desc--long">{step.descriptionLong}</span>
+            <span class="process__desc process__desc--short">{step.descriptionShort}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .process {
+    background: var(--color-bg-walnut);
+    color: var(--color-text-on-walnut);
+    padding-block: 56px;
+  }
+  .process__inner { display: flex; flex-direction: column; gap: 24px; }
+  .process__eyebrow {
+    font: 700 var(--text-label-eyebrow) var(--font-body);
+    letter-spacing: var(--tracking-label-eyebrow);
+  }
+  .process__title { font: 600 var(--text-display-md) var(--font-display); letter-spacing: var(--tracking-display-md); }
+  .process__steps { display: flex; flex-direction: column; gap: 24px; margin: 0; }
+  .process__step {
+    display: grid;
+    grid-template-columns: 26px 1fr;            /* fixed numeral column (widest numeral "2") so titles align */
+    column-gap: var(--space-4);
+    align-items: start;
+  }
+  .process__num {
+    font: 600 var(--text-display-md) var(--font-display);
+    letter-spacing: var(--tracking-display-md);
+    color: var(--color-bg-brass);               /* large decorative numerals: brass on walnut */
+  }
+  .process__text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .process__step-title { font: 600 var(--text-heading-xs) var(--font-display); }
+  .process__desc { font: 400 var(--text-body-sm) var(--font-body); }
+  .process__desc--long { display: none; }
+
+  @media (min-width: 1200px) {
+    .process { padding-block: 96px; }
+    .process__inner { gap: 48px; }
+    .process__title { font: 600 var(--text-display-lg) var(--font-display); letter-spacing: var(--tracking-display-lg); }
+    .process__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px; }
+    .process__step { display: flex; flex-direction: column; gap: 12px; }
+    .process__num { font: 600 var(--text-display-lg) var(--font-display); letter-spacing: var(--tracking-display-lg); }
+    .process__text { gap: 12px; }
+    .process__desc { font: 400 var(--text-body-md) var(--font-body); }
+    .process__desc--long { display: block; }
+    .process__desc--short { display: none; }
+  }
+
+  /* Steps reveal in sequence. Each step runs on its own view timeline; --i staggers the range (~4% of the
+     view range, about 40-45px of scroll), the scroll-linked stand-in for the 100ms stagger in the notes. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .js .process__step {
+        /* Longhands only: the build's CSS minifier drops the animation shorthand + animation-timeline pair. */
+        animation-name: process-step-in;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timeline: view();
+        animation-range: cover calc(var(--i) * 4%) cover calc(18% + var(--i) * 4%);
+      }
+    }
+  }
+  @keyframes process-step-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+  }
+</style>

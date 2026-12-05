@@ -1,0 +1,27 @@
+---
+// Home. Order (brief): Hero, Services, Process, Projects, About, Reviews, FAQ, Quote, Hours and service area, Footer.
+// Quote: 3-step form (browser side, Prompt 06); the Worker answers it from Prompt 07.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/sections/Hero.astro";
+import Services from "../components/sections/Services.astro";
+import Process from "../components/sections/Process.astro";
+import Projects from "../components/sections/Projects.astro";
+import About from "../components/sections/About.astro";
+import Reviews from "../components/sections/Reviews.astro";
+import Faq from "../components/sections/Faq.astro";
+import QuoteSection from "../components/sections/QuoteSection.astro";
+import Visit from "../components/sections/Visit.astro";
+import { site } from "../data/site.js";
+---
+<BaseLayout title={`${site.name} (demo)`} overlayHeader={true}>
+  <Hero />
+  <Services />
+  <Process />
+  <Projects />
+  <About />
+  <Reviews />
+  <Faq />
+  <QuoteSection />
+  <Visit />
+</BaseLayout>
+
